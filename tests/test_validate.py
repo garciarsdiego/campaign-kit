@@ -1,0 +1,166 @@
+"""Fast deterministic tests for src/validate.py — run: python -m pytest -q"""
+
+import copy
+
+from src.validate import normalize_text, validate_asset
+
+
+def clean_rsa():
+    """One RSA variant that passes every rule (no numbers, no banned phrases)."""
+    return {
+        "variants": [{
+            "core_angle": "Paying for AI without results",
+            "hook_headlines": [
+                "AI budget spent, results flat",
+                "Tools deployed, impact flat",
+                "AI pilots stuck in pilot mode",
+                "Adoption is not transformation",
+                "Your AI rollout stalled",
+            ],
+            "argument_headlines": [
+                "Built on the human layer",
+                "Verified skills baseline",
+                "Backed by Nebius Group",
+                "Capability, engineered",
+                "Learning in the flow of work",
+            ],
+            "cta_headlines": [
+                "Take the AI assessment",
+                "Get your readiness map",
+                "Start with a baseline",
+                "Map your AI readiness",
+                "See where teams stand",
+            ],
+            "descriptions": [
+                "Find out why AI investment is not moving results. Take the readiness assessment.",
+                "A verified baseline of AI capability by team, function, and role. Clear priorities.",
+                "Nebius Academy builds capability at the human layer, inside real workflows.",
+                "Get a readiness baseline and a roadmap for what comes next. No pitch, just proof.",
+            ],
+            "paths": ["assessment", "ai-readiness"],
+        }]
+    }
+
+
+def errors_of(issues):
+    return [i for i in issues if i.level == "error"]
+
+
+def test_clean_asset_has_no_errors():
+    assert errors_of(validate_asset("google_rsa", clean_rsa())) == []
+
+
+def test_headline_over_30_chars_is_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["hook_headlines"][0] = "A" * 15 + "b" * 16  # 31 chars
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "char_limit" and "31 chars" in e.message for e in errors)
+
+
+def test_ai_slop_phrase_is_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = "Unlock the power of AI for your enterprise."
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "ai_slop" for e in errors)
+
+
+def test_vague_claim_without_number_is_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = "Teams get significantly better at applying AI."
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "vague_claim" for e in errors)
+
+
+def test_number_not_in_allowlist_is_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = "87% of AI pilots fail to deliver impact."
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "unsourced_number" and "87%" in e.message for e in errors)
+
+
+def test_allowlisted_number_passes():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = \
+        "95% of enterprise AI pilots fail to deliver measurable P&L impact, says MIT."
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert not any(e.rule == "unsourced_number" for e in errors)
+
+
+def test_banned_product_name_is_evidence_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = "Try Skillcheck, our AI Learning Platform."
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert sum(1 for e in errors if e.rule == "evidence_policy") == 2
+
+
+def test_spaced_em_dash_becomes_spaced_hyphen():
+    # paid-media typo guard: the hyphen must keep its surrounding spaces
+    assert normalize_text("tasks — not") == "tasks - not"
+    assert normalize_text("tasks – not") == "tasks - not"
+
+
+def test_glued_em_dash_between_words_never_glues():
+    # LLMs echo the KB's glued em dash ("real tasks—not simulations");
+    # collapsing it to "tasks-not" shipped as a typo in paid assets
+    assert normalize_text("real tasks—not simulations") == "real tasks - not simulations"
+
+
+def test_glued_dash_outside_words_stays_plain_hyphen():
+    assert normalize_text("2024–2025") == "2024-2025"
+
+
+def test_smart_quotes_are_normalized_before_counting():
+    content = copy.deepcopy(clean_rsa())
+    # 30 chars once the smart quote collapses to a straight one
+    content["variants"][0]["hook_headlines"][0] = "Your team’s AI budget is idle"
+    assert errors_of(validate_asset("google_rsa", content)) == []
+
+
+def test_wrong_path_count_is_error():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["paths"] = ["assessment"]  # renderers/CSV need 2
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "path_count" for e in errors)
+
+
+def test_digits_in_url_fields_are_not_unsourced_numbers():
+    # out-of-base scenario: the operator's own URL contains digits — the
+    # evidence policy must not condemn cta_url / paths to unfixable errors
+    content = {
+        "options": [
+            {"lead_type": "pain",
+             "headline": "AI budget spent, results flat",
+             "subhead": "Find out where teams stand before the next quarter.",
+             "cta_label": "Take the AI assessment",
+             "cta_url": "https://example.com/launch-2026/v2"},
+            {"lead_type": "outcome",
+             "headline": "A verified baseline of AI capability",
+             "subhead": "Clear priorities for what comes next.",
+             "cta_label": "Get your readiness map",
+             "cta_url": "https://example.com/launch-2026/v2"},
+        ]
+    }
+    issues = validate_asset("lp_hero", content, allowed_claims=[])
+    assert not any(i.rule == "unsourced_number" for i in issues)
+
+
+def test_digits_in_inline_body_urls_are_not_unsourced_numbers():
+    content = {
+        "subject": "Where does your team stand on AI",
+        "preheader": "A readiness baseline before the next planning cycle.",
+        "body_markdown": "Take the assessment: "
+                         "[start here](https://example.com/launch-2026/v2).",
+        "cta_label": "Take the AI assessment",
+        "cta_url": "https://example.com/launch-2026/v2",
+    }
+    issues = validate_asset("nurture_email", content, allowed_claims=[])
+    assert not any(i.rule == "unsourced_number" for i in issues)
+
+
+def test_digits_outside_urls_still_require_allowlist():
+    content = copy.deepcopy(clean_rsa())
+    content["variants"][0]["descriptions"][0] = "87% of AI pilots fail."
+    content["variants"][0]["paths"] = ["assessment", "q3-2026"]
+    errors = errors_of(validate_asset("google_rsa", content))
+    assert any(e.rule == "unsourced_number" and "87%" in e.message for e in errors)
+    assert not any(e.rule == "unsourced_number" and "paths" in e.location for e in errors)
