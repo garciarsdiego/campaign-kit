@@ -157,6 +157,61 @@ def test_digits_in_inline_body_urls_are_not_unsourced_numbers():
     assert not any(i.rule == "unsourced_number" for i in issues)
 
 
+def linkedin_content(intro):
+    return {"variants": [{"intro_text": intro, "headline": "AI readiness baseline"}]}
+
+
+# 300 chars, first sentence ends at index 138 (~char 140) — above the fold.
+INTRO_SENTENCE_ABOVE_FOLD = (
+    "Teams keep deploying AI tools across every function and then wait for outcomes "
+    "that never arrive because capability was not assessed first. A readiness baseline "
+    "shows where each team stands and what to build next before the budget conversation "
+    "moves into the next planning cycle for the organization.")
+
+# 300 chars, first terminator only at index 240 — the fold cuts mid-thought.
+INTRO_NO_SENTENCE_ABOVE_FOLD = (
+    "Teams keep deploying AI tools across every function while waiting for outcomes "
+    "that never arrive, and capability at the human layer stays unmeasured quarter "
+    "after quarter while the budget conversation keeps moving forward without a "
+    "baseline. The readiness picture stays blurry for everybody involved.")
+
+
+def test_fold_sentence_end_within_150_passes():
+    assert len(INTRO_SENTENCE_ABOVE_FOLD) == 300
+    assert "." in INTRO_SENTENCE_ABOVE_FOLD[:150]
+    issues = validate_asset("linkedin", linkedin_content(INTRO_SENTENCE_ABOVE_FOLD),
+                            allowed_claims=[])
+    assert not any(i.rule == "fold_sentence_end" for i in issues)
+
+
+def test_no_sentence_end_before_fold_is_error():
+    assert len(INTRO_NO_SENTENCE_ABOVE_FOLD) == 300
+    assert not any(c in ".!?" for c in INTRO_NO_SENTENCE_ABOVE_FOLD[:150])
+    issues = validate_asset("linkedin", linkedin_content(INTRO_NO_SENTENCE_ABOVE_FOLD),
+                            allowed_claims=[])
+    assert any(i.level == "error" and i.rule == "fold_sentence_end"
+               and "intro_text" in i.location for i in issues)
+
+
+def test_short_intro_without_period_passes_fold_rule():
+    # 118 chars, no terminator at all — fits entirely above the fold, so the
+    # fold rule must not demand punctuation.
+    intro = ("Teams keep deploying AI tools and waiting for outcomes while "
+             "capability at the human layer stays unmeasured for months")
+    assert len(intro) <= 150 and not any(c in ".!?" for c in intro)
+    issues = validate_asset("linkedin", linkedin_content(intro), allowed_claims=[])
+    assert not any(i.rule == "fold_sentence_end" for i in issues)
+
+
+def test_soft_char_limit_warn_still_emitted_alongside_fold_pass():
+    # length (soft_char_limit) and fold quality (fold_sentence_end) are
+    # distinct checks: a 300-char intro still warns even when the fold passes.
+    issues = validate_asset("linkedin", linkedin_content(INTRO_SENTENCE_ABOVE_FOLD),
+                            allowed_claims=[])
+    assert any(i.level == "warn" and i.rule == "soft_char_limit"
+               and "intro_text" in i.location for i in issues)
+
+
 def test_digits_outside_urls_still_require_allowlist():
     content = copy.deepcopy(clean_rsa())
     content["variants"][0]["descriptions"][0] = "87% of AI pilots fail."

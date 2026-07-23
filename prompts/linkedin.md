@@ -7,7 +7,10 @@ asks for trust, a clear message, and a business argument. No theatrics.
 ## Structure per variant
 - **Intro text**: open with the loss, not the feature. First ~150 characters
   must carry the whole argument — that is where mobile truncates ("see
-  more"). The rest (≤600 hard) adds proof and the next step.
+  more"). HARD RULE: a sentence must END (period) at or before character
+  150, so the fold shows a complete thought — never a cut word. Write the
+  opening as 1–2 short sentences totaling ≤150 chars, then continue. The
+  rest (≤600 hard) adds proof and the next step.
 - **Headline** (≤200 hard, ≤70 shown): outcome + offer, declarative.
 - **CTA**: the assessment. One next step, named plainly.
 

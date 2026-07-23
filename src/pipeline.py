@@ -40,14 +40,29 @@ BASE_DOMAIN = "academy.nebius.com"
 DEFAULT_URL = "https://academy.nebius.com/business"
 
 
+def _notify(on_stage, stage: str, state: str) -> None:
+    """Best-effort UI hook — a callback failure must never break a run."""
+    if on_stage is None:
+        return
+    try:
+        on_stage(stage, state)
+    except Exception:
+        pass
+
+
 def run_pipeline(live: bool = False, url: str | None = None,
-                 short_brief: str | None = None, progress=print) -> Path:
+                 short_brief: str | None = None, progress=print,
+                 on_stage=None) -> Path:
     """Full run. Returns the run directory. `progress` gets one line per stage.
 
     url: any page. On the base domain, the curated KB + brand.yml apply.
     Anywhere else = OUT-OF-BASE mode: an ad-hoc KB is built from that page
     alone, every claim marked as assumption, and validation uses only it.
     short_brief: optional operator context injected into the brief stage.
+    on_stage: optional callable(stage, state) with state 'start'|'done',
+    fired at the boundaries of: knowledge, brief, strategy, each asset type
+    (from executor threads), validation, save. Default None = no-op; any
+    exception it raises is swallowed (see _notify).
     """
     started = time.monotonic()
     target_url = (url or DEFAULT_URL).strip()
@@ -64,6 +79,7 @@ def run_pipeline(live: bool = False, url: str | None = None,
     timings: dict = {}
 
     # 1. Knowledge base
+    _notify(on_stage, "knowledge", "start")
     if out_of_base:
         progress(f"[ingest] OUT-OF-BASE url {target_url} — building ad-hoc KB from that page only")
         start = time.monotonic()
@@ -88,11 +104,13 @@ def run_pipeline(live: bool = False, url: str | None = None,
         kb = json.loads(kb_path.read_text(encoding="utf-8"))
         brand_context = yaml.safe_load((ROOT / "config" / "brand.yml").read_text(encoding="utf-8"))
         progress(f"[ingest] knowledge base ready — {len(kb['claims'])} claims")
+    _notify(on_stage, "knowledge", "done")
 
     overrides = generate.build_overrides(out_of_base, target_url, kb["claims"])
     addendum = overrides.get("prompt_addendum", "")
 
     # 2. Brief
+    _notify(on_stage, "brief", "start")
     brief_payload = {"company_kb": kb, "brand": brand_context}
     if short_brief:
         brief_payload["operator_short_brief"] = short_brief
@@ -101,8 +119,10 @@ def run_pipeline(live: bool = False, url: str | None = None,
     timings["brief"] = seconds
     audit({"event": "stage_completed", "stage": "brief"})
     progress(f"[brief] done in {seconds}s")
+    _notify(on_stage, "brief", "done")
 
     # 3. Strategy
+    _notify(on_stage, "strategy", "start")
     strategy, seconds = _timed_stage("strategy", "strategy.md",
                                      {"brief": brief, "brand": brand_context},
                                      Strategy, usage_events, addendum)
@@ -110,13 +130,15 @@ def run_pipeline(live: bool = False, url: str | None = None,
     audit({"event": "stage_completed", "stage": "strategy"})
     progress(f"[strategy] done in {seconds}s — angles: "
              + "; ".join(a["name"] for a in strategy["angles"]))
+    _notify(on_stage, "strategy", "done")
 
     # 4. Four assets in parallel
     progress("[assets] generating google_rsa, linkedin, nurture_email, lp_hero in parallel")
     records = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {asset_type: pool.submit(_generate_one, asset_type, brief, strategy,
-                                           audit, usage_events, timings, overrides)
+                                           audit, usage_events, timings, overrides,
+                                           on_stage)
                    for asset_type in ASSET_ORDER}
         for asset_type, future in futures.items():
             records[asset_type] = future.result()
@@ -126,7 +148,13 @@ def run_pipeline(live: bool = False, url: str | None = None,
             progress(f"[{asset_type}] {record.status} — {errors} error(s), {warns} warn(s), "
                      f"{len(record.versions)} version(s)")
 
+    # Validation runs inside each asset's generate→validate→regenerate loop;
+    # this stage marker only tells the UI the consolidated results are in.
+    _notify(on_stage, "validation", "start")
+    _notify(on_stage, "validation", "done")
+
     # 5. Persist the run
+    _notify(on_stage, "save", "start")
     duration = round(time.monotonic() - started, 1)
     totals = _usage_totals(usage_events)
     run_data = {
@@ -150,6 +178,7 @@ def run_pipeline(live: bool = False, url: str | None = None,
             export.render_asset_markdown(records[asset_type].model_dump()), encoding="utf-8")
 
     audit({"event": "run_completed", "duration_s": duration, "totals": totals})
+    _notify(on_stage, "save", "done")
     progress(f"[run] {run_dir.name} finished in {duration}s — "
              f"{totals['total_tokens']} tokens, ~${totals['cost_usd_estimate']} (estimate)")
     return run_dir
@@ -165,12 +194,16 @@ def _timed_stage(stage, prompt_file, payload, schema, usage_events, addendum="")
     return result["data"], seconds
 
 
-def _generate_one(asset_type, brief, strategy, audit, usage_events, timings, overrides):
+def _generate_one(asset_type, brief, strategy, audit, usage_events, timings, overrides,
+                  on_stage=None):
+    # Runs on an executor thread — on_stage implementations must be thread-safe.
+    _notify(on_stage, asset_type, "start")
     start = time.monotonic()
     record, events = generate.generate_asset(asset_type, brief, strategy,
                                              audit=audit, overrides=overrides)
     usage_events.extend(events)
     timings[asset_type] = round(time.monotonic() - start, 1)
+    _notify(on_stage, asset_type, "done")
     return record
 
 

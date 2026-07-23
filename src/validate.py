@@ -49,6 +49,7 @@ EMOJI_RE = re.compile("[🇦-🫿☀-➿⬀-⯿️]")
 NUMBER_RE = re.compile(r"\d[\d,.]*\+?%?")
 URL_RE = re.compile(r"https?://\S+")
 REPEATED_PUNCT_RE = re.compile(r"[!?.,]{2}")
+SENTENCE_END_RE = re.compile(r"[.!?]")
 
 # CSV export and renderers assume the two-slot Google Ads path grid
 # (GoogleRSAVariant.paths: min_length=2, max_length=2 in src/schemas.py).
@@ -218,6 +219,7 @@ def _caps_issues(text, caps_ok, location):
 
 def _check_linkedin(content, spec):
     issues = []
+    fold_within = spec["intro_text"].get("fold_sentence_end_within")
     for vi, variant in enumerate(content.get("variants", [])):
         loc = f"variants[{vi}]"
         intro = variant.get("intro_text", "")
@@ -228,6 +230,14 @@ def _check_linkedin(content, spec):
             issues.append(_warn("soft_char_limit", f"intro_text is {len(intro)} chars — mobile "
                                 f"truncates at ~{spec['intro_text']['soft_max_chars']} ('see more')",
                                 f"{loc}.intro_text"))
+        # fold quality (distinct from length): a truncated intro must complete
+        # at least one sentence above the mobile fold. Intros that fit entirely
+        # (len <= fold_within) pass automatically — nothing gets cut.
+        if fold_within and len(intro) > fold_within \
+                and not SENTENCE_END_RE.search(intro[:fold_within]):
+            issues.append(_err("fold_sentence_end",
+                               f"no sentence ends within the first {fold_within} chars — "
+                               f"the mobile fold cuts mid-thought", f"{loc}.intro_text"))
         headline = variant.get("headline", "")
         if len(headline) > spec["headline"]["hard_max_chars"]:
             issues.append(_err("char_limit", f"headline is {len(headline)} chars "

@@ -31,6 +31,9 @@ linkedin_single_image:
   intro_text:
     hard_max_chars: 600      # error — LinkedIn rejects above this
     soft_max_chars: 150      # warn — "see more" truncation on mobile
+    # error if no sentence ends within the first N chars: the mobile fold
+    # must show a complete thought, never a word cut mid-way.
+    fold_sentence_end_within: 150
   headline:
     hard_max_chars: 200
     soft_max_chars: 70       # warn — device truncation

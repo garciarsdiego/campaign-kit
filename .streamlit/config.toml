@@ -1,0 +1,16 @@
+# Campaign Kit — Nebius Academy dark theme.
+# Colors sourced from kb/brand_palette.json (Brand API extraction):
+#   primary #7554c4 (Fuchsia Blue) · support #ac9cdc / #1f2784.
+# Background is near-black with a subtle violet undertone to match the
+# dark academy.nebius.com site. Fonts stay native sans-serif (no imports).
+
+[theme]
+base = "dark"
+primaryColor = "#7554c4"
+backgroundColor = "#0d0b14"
+secondaryBackgroundColor = "#17131f"
+textColor = "#f0eef6"
+font = "sans-serif"
+
+[browser]
+gatherUsageStats = false

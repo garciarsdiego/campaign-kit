@@ -68,6 +68,25 @@ def scrape_markdown(url: str, live: bool = False) -> dict:
         raise
 
 
+def parse_document(data: bytes, extension: str) -> str:
+    """Extract markdown from an uploaded document (pdf, docx, ...) via the
+    Parse API: POST /v1/parse with the raw file bytes as the body and an
+    ?extension= hint (docs.context.dev/api-reference/utility/parse.md).
+    Live-only: operator attachments are ad-hoc input, so there is no fixture
+    layer. Returns GitHub-flavored markdown; raises on any failure."""
+    r = httpx.post(f"{BASE_URL}/parse",
+                   params={"extension": extension},
+                   content=data,
+                   headers={**_headers(), "Content-Type": "application/octet-stream"},
+                   timeout=120)
+    r.raise_for_status()
+    payload = r.json()
+    markdown = payload.get("markdown", "")
+    if not payload.get("success") or not markdown:
+        raise RuntimeError(f"parse returned no content (type={payload.get('type')})")
+    return markdown
+
+
 def brand_retrieve(domain: str, live: bool = False) -> dict:
     """Brand kit for a domain. Returns {"data": dict, "source": str}."""
     fixture = FIXTURES / "brand_retrieve.json"
