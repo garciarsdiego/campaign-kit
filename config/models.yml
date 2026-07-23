@@ -1,0 +1,34 @@
+# Model routing per pipeline stage — OpenAI Responses API, structured outputs,
+# store: false on every call (OpenAI stores by default; we opt out explicitly).
+# Model ids verified live against /v1/models on 2026-07-23.
+
+defaults:
+  provider: openai
+  store: false
+  strict_schemas: true
+
+stages:
+  kb_build:        # fixtures markdown → structured company knowledge base
+    model: gpt-5.6-sol
+    reasoning_effort: medium
+    temperature: 0.2
+  brief:           # KB → CampaignBrief (audience, pains, proof, offer)
+    model: gpt-5.6-sol
+    reasoning_effort: medium
+    temperature: 0.2
+  strategy:        # brief → angles (9 Frictions map) + cadence outline
+    model: gpt-5.6-sol
+    reasoning_effort: medium
+    temperature: 0.5
+  generate:        # per-asset copy generation
+    model: gpt-5.6-sol
+    reasoning_effort: low
+    temperature: 0.7
+  regenerate:      # violation-feedback loop + human "request changes"
+    model: gpt-5.6-sol
+    reasoning_effort: low
+    temperature: 0.7
+
+limits:
+  max_regenerations_per_asset: 2   # then escalate to needs_human_edit
+  request_timeout_seconds: 120

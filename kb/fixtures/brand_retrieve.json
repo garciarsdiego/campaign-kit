@@ -1,0 +1,166 @@
+{
+ "status": "ok",
+ "brand": {
+  "domain": "academy.nebius.com",
+  "title": "Nebius Academy",
+  "description": "Nebius Academy is the education and research hub of Nebius, delivering AI‑focused training, consulting, and applied research for businesses, professionals, and universities. Through expert‑led, hybrid and online courses—such as Nebius AI Cloud Onboarding, Agentic Development, AI Performance Engineering, and AI‑Assisted Mathematical Discovery—the Academy equips developers, engineers, researchers, and team leaders with practical skills to build, scale, and integrate AI systems. It also offers AI transformation solutions, skill assessments, and a content hub featuring eBooks and guides that address common pitfalls in AI adoption. By connecting cutting‑edge Nebius engineering and research with real‑world learning, Nebius Academy helps individuals and organizations turn AI knowledge into measurable impact and future‑ready capabilities.",
+  "slogan": "Build the skills to work with AI—turn knowledge into impact.",
+  "colors": [
+   {
+    "hex": "#7554c4",
+    "name": "Fuchsia Blue"
+   },
+   {
+    "hex": "#ac9cdc",
+    "name": "Violet Velvet"
+   },
+   {
+    "hex": "#1f2784",
+    "name": "St. Patrick’s Blue"
+   }
+  ],
+  "logos": [
+   {
+    "url": "https://media.brand.dev/2be67ca7-c65b-49c6-a86a-396c9dcd25c2.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#7554c4",
+      "name": "Fuchsia Blue"
+     }
+    ],
+    "resolution": {
+     "width": 256,
+     "height": 256,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   },
+   {
+    "url": "https://media.brand.dev/d3d4b5ad-c56c-4bfc-888c-8be8c38e34dd.svg",
+    "mode": "light",
+    "colors": [
+     {
+      "hex": "#1f2784",
+      "name": "St. Patrick’s Blue"
+     }
+    ],
+    "resolution": {
+     "width": 175,
+     "height": 16,
+     "aspect_ratio": 10.94
+    },
+    "type": "logo"
+   },
+   {
+    "url": "https://media.brand.dev/30e27b25-24c8-44c2-aab1-6f176dc43201.svg",
+    "mode": "light",
+    "colors": [
+     {
+      "hex": "#513b82",
+      "name": "Prism Violet"
+     },
+     {
+      "hex": "#b498db",
+      "name": "Violet Velvet"
+     },
+     {
+      "hex": "#f1e9f0",
+      "name": "Snow Plum"
+     }
+    ],
+    "resolution": {
+     "width": 74,
+     "height": 30,
+     "aspect_ratio": 2.47
+    },
+    "type": "logo"
+   }
+  ],
+  "backdrops": [
+   {
+    "url": "https://media.brand.dev/a390bc99-0656-4d46-a5a8-c78d2644de50.jpg",
+    "colors": [
+     {
+      "hex": "#977cc0",
+      "name": "Purple Mountains’ Majesty"
+     },
+     {
+      "hex": "#d4bbe3",
+      "name": "Plum Point"
+     }
+    ],
+    "resolution": {
+     "width": 1000,
+     "height": 166,
+     "aspect_ratio": 6.02
+    }
+   },
+   {
+    "url": "https://media.brand.dev/4b7dd798-ffd8-4993-8f0f-9c9d3fad7e51.jpg",
+    "colors": [
+     {
+      "hex": "#5651b6",
+      "name": "Swiss Plum"
+     },
+     {
+      "hex": "#9096dc",
+      "name": "Portage"
+     },
+     {
+      "hex": "#4957a3",
+      "name": "Bio Blue"
+     }
+    ],
+    "resolution": {
+     "width": 1000,
+     "height": 525,
+     "aspect_ratio": 1.9
+    }
+   }
+  ],
+  "socials": [
+   {
+    "type": "instagram",
+    "url": "https://instagram.com/nebius.academy"
+   },
+   {
+    "type": "facebook",
+    "url": "https://facebook.com/nebius.academy"
+   },
+   {
+    "type": "youtube",
+    "url": "https://youtube.com/@nebius_academy"
+   }
+  ],
+  "email": null,
+  "phone": null,
+  "is_nsfw": false,
+  "industries": {
+   "eic": [
+    {
+     "industry": "Education",
+     "subindustry": "Online Learning & MOOCs"
+    },
+    {
+     "industry": "Education",
+     "subindustry": "Corporate Training & Upskilling"
+    }
+   ]
+  },
+  "links": {
+   "blog": null,
+   "careers": "https://academy.nebius.com/career",
+   "privacy": "https://docs.academy.nebius.com/privacy-policy/",
+   "terms": "https://docs.academy.nebius.com/terms-of-use/",
+   "contact": "https://academy.nebius.com/",
+   "pricing": null
+  },
+  "primary_language": "english"
+ },
+ "code": 200,
+ "key_metadata": {
+  "credits_consumed": 10,
+  "credits_remaining": 16050
+ }
+}

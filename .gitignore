@@ -1,0 +1,18 @@
+# Secrets — never commit
+.env
+
+# Run outputs (curated sample lives in examples/)
+runs/
+
+# Delivery zips (shipped via Drive, not the repo)
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

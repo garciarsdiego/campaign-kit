@@ -1,0 +1,121 @@
+# Brand profile for Nebius Academy — seeded from the public site
+# (academy.nebius.com/business, scraped 2026-07-23) and the Context.dev Brand
+# API. ASSUMPTION (marked): no internal brand guideline was available; voice is
+# inferred from public pages and stated as an assumption in the one-pager.
+
+voice:
+  descriptors: [direct, confident, engineered, human-first, evidence-led]
+  # The site's own register: "Capability, engineered" · "AI transformation
+  # succeeds or stalls at the human layer" — short declaratives, no hype.
+  register: "Short declarative sentences. Business outcomes over feature lists. Numbers with sources. No exclamation marks."
+  terminology_prefer:
+    - "AI transformation"
+    - "the human layer"
+    - "capability"
+    - "in the flow of work"
+    - "AI-native"
+    - "baseline"
+  terminology_avoid:
+    - "AI revolution"
+    - "futureproof"
+    - "digital journey"
+
+positioning:
+  master_pain: >
+    You invested in AI — tools deployed, budget spent — and the results are not
+    growing. The gap is not the technology; it is the people applying it.
+  master_promise: >
+    Nebius Academy builds the skills, judgment and capability behind successful
+    AI transformation — measured, embedded in real workflows, and sustained by
+    your own people.
+  stance: >
+    AI will not replace people. Skilled people using AI will. (Diego's line —
+    aligned with the brand's human-layer positioning.)
+
+# Every claim usable in copy, each with its literal source. The validator
+# blocks any number/name in generated copy that is not grounded here.
+allowed_claims:
+  - claim: "95% of enterprise AI pilots fail to deliver measurable P&L impact"
+    source: "MIT, The GenAI Divide, 2025 — quoted on academy.nebius.com/business"
+    url: "https://academy.nebius.com/business"
+  - claim: "AI transformation succeeds or stalls at the human layer"
+    source: "Site headline"
+    url: "https://academy.nebius.com/business"
+  - claim: "You invested in AI. Now find out if it's working."
+    source: "Site assessment banner"
+    url: "https://academy.nebius.com/business"
+  - claim: "Part of Nebius Group (NASDAQ: NBIS), one of the world's leading AI infrastructure companies"
+    source: "Site — AI-Native DNA section"
+    url: "https://academy.nebius.com/business"
+  - claim: "3,000+ tech professionals and researchers in our global network"
+    source: "Site stat"
+    url: "https://academy.nebius.com/business"
+  - claim: "16,500+ learners across the Nebius ecosystem"
+    source: "Site stat"
+    url: "https://academy.nebius.com/business"
+  - claim: "Evolve brings a team of AI coaches into the tools your people already use"
+    source: "Site — Agentic Learning Platform section"
+    url: "https://academy.nebius.com/business"
+  - claim: "verifies progress through real tasks — not simulations"
+    source: "Site — Evolve section"
+    url: "https://academy.nebius.com/business"
+  - claim: "A verified baseline of AI capability across your organization — by team, function, and role"
+    source: "Site — AI Skill Assessments section"
+    url: "https://academy.nebius.com/business"
+  - claim: "Faculty of researchers, builders and operators — Harvard, Oxford Saïd, ESCP, JetBrains, Databricks"
+    source: "Site — Meet the faculty (institution names as listed)"
+    url: "https://academy.nebius.com/business"
+  - claim: "Frontier Infrastructure Partnerships — Meta, Microsoft, NVIDIA"
+    source: "Site — partnership logos section (verified image assets)"
+    url: "https://academy.nebius.com/business"
+  - claim: "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities"
+    source: "Site — closing CTA section"
+    url: "https://academy.nebius.com/business"
+  - claim: "Evolve is the platform for the missing half of AI transformation: the human half"
+    source: "Evolve dedicated page"
+    url: "https://academy.nebius.com/business/evolve"
+  - claim: "Connected through MCP to the tools where work already happens — calls, Salesforce, HubSpot, and more"
+    source: "Evolve dedicated page"
+    url: "https://academy.nebius.com/business/evolve"
+  - claim: "Grounded in real activity, not self-reported surveys"
+    source: "Evolve dedicated page"
+    url: "https://academy.nebius.com/business/evolve"
+  - claim: "Coaching arrives in Slack"
+    source: "Evolve dedicated page"
+    url: "https://academy.nebius.com/business/evolve"
+
+prohibited:
+  - "Any price or cost figure (no public pricing exists)"
+  - "Guarantees of specific ROI or performance outcomes"
+  - "Client names beyond testimonials shown on the public site (TVN, DUOC, American Express)"
+  - "Any statistic not present in allowed_claims"
+  - "Competitor names or comparisons"
+  - "'AI Skill Assessments' as available today — the site marks it 'Coming soon'"
+  - "'Skillcheck' or 'AI Learning Platform' as product names — neither exists publicly (verified 2026-07-23)"
+  - "'real-time dashboards' — not claimed on site; L1–L4 levels appear only in product screenshots"
+  - "'SaaS' as business model — not stated publicly"
+  - "'MLOps' / 'LLM engineering' terminology — absent from the site"
+
+offer:
+  # Campaign conversion offer — Diego's call: the AI Readiness Assessment is
+  # the ToFu offer (it is what the site itself promotes as the funnel entry).
+  # NAMING (verified): the site CTA says "Take the assessment"; the destination
+  # page is titled "AI Adoption Map" — copy must keep message match with what
+  # the visitor lands on (assessment → adoption map + roadmap).
+  name: "AI Readiness Assessment"
+  landing_page_title: "AI Adoption Map"
+  url: "https://academy.nebius.com/business/ai-adoption-assessment/en"
+  product_context: >
+    Evolve (Agentic Learning Platform) — the 'what comes next' after the
+    assessment. Note: the product available today is "Evolve Coach — the
+    agentic apprenticeship for engineering teams" (Claude Code today; Cursor
+    and Codex coming soon). Keep Evolve at the continuous-capability narrative
+    level; never overpromise availability beyond the site's own wording.
+
+persona:
+  # Single persona — always the decision-maker/driver, who owns the pain.
+  primary: >
+    Enterprise transformation and L&D decision-makers: CLO, VP People/L&D,
+    Head of AI Transformation, COO — the person who signed the AI investment
+    and answers for its results. Company size 250+.
+  nurture_note: "Nurture targets the SAME person, multi-touch cadence on the same lead."

@@ -1,0 +1,21 @@
+{
+  "primary": "#7554c4",
+  "secondary": [
+    "#ac9cdc",
+    "#1f2784"
+  ],
+  "colors": [
+    {
+      "hex": "#7554c4",
+      "name": "Fuchsia Blue"
+    },
+    {
+      "hex": "#ac9cdc",
+      "name": "Violet Velvet"
+    },
+    {
+      "hex": "#1f2784",
+      "name": "St. Patrick’s Blue"
+    }
+  ]
+}

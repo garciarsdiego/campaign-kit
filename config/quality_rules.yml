@@ -1,0 +1,66 @@
+# Copy-quality rules enforced by the deterministic validator, derived from
+# Diego Garcia's working frameworks:
+#  - Client Communication Framework (7 principles: lead with result, specific
+#    numbers always, outcomes not features, no vague claims)
+#  - 9 Frictions of Resistance (JMarketing) — loss aversion as the base
+# "Gerador de lero-lero a gente tem aos montes" — these rules are the difference.
+
+ai_slop_blocklist:
+  # Phrases that pass every character counter and fail the only test that
+  # matters: a CMO who reads copy all day. Case-insensitive substring match.
+  - "unlock the power"
+  - "unlock your"
+  - "unleash"
+  - "supercharge"
+  - "game-changer"
+  - "game changing"
+  - "revolutionize"
+  - "cutting-edge"
+  - "in today's fast-paced"
+  - "in today's rapidly"
+  - "take your business to the next level"
+  - "to the next level"
+  - "look no further"
+  - "elevate your"
+  - "empower your team to"
+  - "harness the power"
+  - "seamlessly"
+  - "best-in-class"
+  - "world-class"
+  - "delve"
+
+vague_claims:
+  # P4 — Specific Numbers Always: these words require a number or a sourced
+  # fact in the same sentence, otherwise "error".
+  trigger_words: [significantly, dramatically, greatly, massively, exponentially, drastically]
+
+sensationalism:
+  # Diego's email rule: the subject must say what it came for. Curiosity-only
+  # bait clicks and unsubscribes — it does not convert.
+  banned_subject_patterns:
+    - "you won't believe"
+    - "this one trick"
+    - "urgent:"
+    - "last chance"
+    - "act now"
+
+adversarial_tone:
+  # Same Team principle — never make the reader feel attacked.
+  banned_phrases:
+    - "you're doing it wrong"
+    - "your team is failing"
+    - "stop wasting"
+    - "you should have"
+
+evidence_policy:
+  # Anti-hallucination, Diego's literal rule: "se o preço é 10 mil, ou digo
+  # 10 mil ou não digo. Se faz três coisas, digo três, não cinco."
+  # Every number, named client, certification or statistic in copy MUST match
+  # an entry in brand.yml:allowed_claims (checked by substring on the number/name).
+  numbers_require_allowlist: true
+  no_invented_features: true
+  no_pricing: true            # no public pricing exists — never state one
+
+cta_policy:
+  required: true              # every asset carries exactly one clear next step
+  mystery_ban: true           # hero/email must name what the reader gets — "óbvia, sem mistério"

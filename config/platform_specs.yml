@@ -1,0 +1,70 @@
+# Platform specifications enforced by the deterministic validator (validate.py).
+# Character counting is code, not LLM. Two levels: "error" blocks the asset
+# (regenerate), "warn" surfaces in review but does not block.
+#
+# Sources: Google Ads RSA docs (30/90, 3-15 headlines, 2-4 descriptions),
+# LinkedIn Single Image Ad specs (600/200 hard; ~150/~70 practical truncation).
+
+google_rsa:
+  headlines:
+    max_chars: 30            # error above this
+    min_count: 6             # RSA serves with 3; we require depth for testing
+    max_count: 15
+    # Diego's 5/5/5 structure — discovery mode for a product with no history:
+    # 5 hook (pain) / 5 argument (proof) / 5 call-to-action. Test before validate.
+    structure: [hook, argument, cta]
+    per_group: 5
+  descriptions:
+    max_chars: 90
+    min_count: 3
+    max_count: 4
+  paths:
+    max_chars: 15
+  policy:                     # all "error" — these fail Google ad review
+    no_exclamation_in_headlines: true
+    no_emoji: true
+    no_all_caps_words: true
+    allowed_caps_exceptions: [AI, ROI, "P&L", MIT, NASDAQ, NBIS, L&D]
+    no_repeated_punctuation: true
+
+linkedin_single_image:
+  intro_text:
+    hard_max_chars: 600      # error — LinkedIn rejects above this
+    soft_max_chars: 150      # warn — "see more" truncation on mobile
+  headline:
+    hard_max_chars: 200
+    soft_max_chars: 70       # warn — device truncation
+  policy:
+    no_emoji_spam: true      # max 1 emoji, and only if brand voice allows (it does not)
+    no_clickbait: true
+
+nurture_email:
+  subject:
+    max_chars: 60            # warn above; error above 78
+    hard_max_chars: 78
+  preheader:
+    max_chars: 90
+  body:
+    max_words: 180           # warn — Diego: concise, clear next action
+    single_cta: true         # error if more than one distinct CTA link
+
+lp_hero:
+  headline:
+    max_chars: 80
+  subhead:
+    max_chars: 200
+  cta_label:
+    max_chars: 25
+    verb_first: true
+  required_fields: [headline, subhead, cta_label, cta_url]
+
+# UTM taxonomy applied by export.py to every final URL.
+utm:
+  base_url: "https://academy.nebius.com/business/ai-adoption-assessment/en"
+  utm_campaign: "evolve_ai_readiness_2026q3"
+  by_channel:
+    google_rsa:   { utm_source: google,   utm_medium: cpc }
+    linkedin:     { utm_source: linkedin, utm_medium: paid_social }
+    nurture_email: { utm_source: email,   utm_medium: nurture }
+    lp_hero:      { utm_source: direct,   utm_medium: lp }
+  utm_content: "{asset_id}"   # filled per variant at export time

@@ -1,0 +1,327 @@
+{
+  "positioning": "Nebius Academy is the education and research hub of Nebius, connecting engineering work with professional learning and applied AI research. It provides focused training, expert-led courses, assessments, transformation programs, and learning technology for professionals, technical teams, organizations, and universities. Its programs help people understand how AI systems work and apply them in real environments and everyday workflows as the technology evolves.",
+  "products": [
+    {
+      "name": "AI Transformation",
+      "what": "A business solution for building the skills, judgment, and organizational capability needed to sustain AI adoption as technology and workflows evolve.",
+      "proof": "Nebius Academy builds the skills, judgment, and capability behind successful AI transformation."
+    },
+    {
+      "name": "AI Skill Assessments",
+      "what": "Coming soon; an assessment offering designed to establish a verified baseline of business and technical AI capability by team, function, and role.",
+      "proof": "AI Skill Assessments — Coming soon"
+    },
+    {
+      "name": "Transformation programs",
+      "what": "Workflow-based programs that build capability through applied upskilling in participants’ real work.",
+      "proof": "Designed around your actual workflows. Upskilling happens through real work, so new skills become part of how your teams operate."
+    },
+    {
+      "name": "AI Champions",
+      "what": "A program that trains and certifies selected employees to redesign functional workflows and drive AI adoption across their organization.",
+      "proof": "Selected from your own teams, AI Champions are trained and certified to redesign how their functions work—and help drive that change across the organization, one workflow at a time."
+    },
+    {
+      "name": "Evolve",
+      "what": "An agentic learning platform that brings AI coaches into employees’ existing tools and develops skills through real work.",
+      "proof": "Evolve brings a team of AI coaches into the tools your people already use."
+    },
+    {
+      "name": "Evolve Coach – The agentic apprenticeship for engineering teams",
+      "what": "An available coaching agent that reviews engineers’ prompts and teaches improvements inside their existing work.",
+      "proof": "Evolve Coach lives where your engineers already work. It catches prompts with missing goals, weak context, or vague constraints, then teaches the fix in the moment."
+    },
+    {
+      "name": "AI Readiness Assessment",
+      "what": "An assessment of an organization’s AI readiness that provides a roadmap for its next priorities.",
+      "proof": "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities."
+    },
+    {
+      "name": "AI for Work",
+      "what": "A collection of business programs for applying AI across everyday work, functional workflows, management, and organizational change.",
+      "proof": "AI for Work — Available programs"
+    },
+    {
+      "name": "AI for Teachers",
+      "what": "An available AI for Work program for teachers.",
+      "proof": "AI for Teachers"
+    },
+    {
+      "name": "AI Agents & Automation",
+      "what": "An available AI for Work program focused on AI agents and automation.",
+      "proof": "AI Agents & Automation"
+    },
+    {
+      "name": "AI for Managers",
+      "what": "A program that helps managers identify, evaluate, and communicate AI opportunities while considering value, feasibility, and responsible adoption.",
+      "proof": "Identify, evaluate, and communicate AI opportunities with confidence, balancing business value, feasibility, and responsible adoption."
+    },
+    {
+      "name": "AI for Marketing",
+      "what": "An available AI for Work program for marketing teams and workflows.",
+      "proof": "AI for Marketing"
+    },
+    {
+      "name": "AI for Sales",
+      "what": "An available AI for Work program for sales teams and workflows.",
+      "proof": "AI for Sales"
+    },
+    {
+      "name": "AI for Smart Work",
+      "what": "A program for applying AI to research, content creation, spreadsheets, time management, and other everyday work tasks.",
+      "proof": "Apply AI to everyday work tasks, from researching information and creating content to working with spreadsheets and managing your time more effectively."
+    },
+    {
+      "name": "AI Prompting Essentials",
+      "what": "An available AI for Work program covering essential AI prompting skills.",
+      "proof": "AI Prompting Essentials"
+    },
+    {
+      "name": "Change Management for AI",
+      "what": "An available AI for Work program addressing change management for AI adoption.",
+      "proof": "Change Management for AI"
+    },
+    {
+      "name": "AI for Tech",
+      "what": "A collection of technical programs for developers, ML engineers, and other technical teams working with AI.",
+      "proof": "Technical AI training for developers, ML engineers, and technical teams"
+    },
+    {
+      "name": "AI-Assisted Programming Foundation",
+      "what": "A technical program for building faster, cleaner, and more reliable code with AI-assisted workflows.",
+      "proof": "Build faster, cleaner, and more reliable code with AI-assisted workflows."
+    },
+    {
+      "name": "AI-Assisted Programming Advanced",
+      "what": "An advanced AI-assisted programming program available within AI for Tech.",
+      "proof": "AI-Assisted Programming Advanced"
+    },
+    {
+      "name": "Data Visualization for Better Business Insights",
+      "what": "An AI for Tech program focused on data visualization for business insights.",
+      "proof": "Data Visualization for Better Business Insights"
+    },
+    {
+      "name": "Nebius AI Cloud Onboarding Course",
+      "what": "A practical course that guides learners from their first Nebius AI Cloud login to cloud and AI workflows.",
+      "proof": "Start using Nebius AI Cloud with confidence through a practical course that helps you move from your first login to real cloud and AI workflows with guided quick wins."
+    },
+    {
+      "name": "Agentic Development",
+      "what": "An online course for learning to use Cursor as an AI-powered coding environment with guidance from industry experts.",
+      "proof": "Make the most of Cursor as an AI-powered coding environment. Learn from industry experts, whether you’re just starting out or looking to deepen your skills."
+    },
+    {
+      "name": "AI Performance Engineering",
+      "what": "An intensive course for experienced developers covering LLM internals, optimization, inference scaling, RAG, and production-ready AI systems.",
+      "proof": "An intensive course for experienced developers who want to learn LLM internals, performance optimization, inference scaling, and RAG systems, and build a production-ready AI system."
+    },
+    {
+      "name": "AI-Assisted Mathematical Discovery",
+      "what": "A course at the London Institute for Mathematical Sciences on using AI to refine research workflows and test mathematical hypotheses.",
+      "proof": "Learn to use AI to refine research workflows and test mathematical hypotheses in a course at the London Institute for Mathematical Sciences, guided by mathematicians and AI experts."
+    },
+    {
+      "name": "Al-Assisted Programming",
+      "what": "A set of mini-courses in which engineers learn to use AI agents and apply emerging coding practices.",
+      "proof": "Mini-courses led by the experts who are actually building AI developer tools. We help engineers master AI agents and apply best practices of the new era of coding."
+    },
+    {
+      "name": "University partnerships",
+      "what": "Partnerships offering cloud grants, AI courses, and research collaboration to universities.",
+      "proof": "Secure cloud grants that include GPU resources and inference tokens for advanced research."
+    },
+    {
+      "name": "Content hub",
+      "what": "A collection of practical resources, applied research, and expert guidance spanning business, engineering, research, and education.",
+      "proof": "Access practical resources, applied research, and expert guidance across business, engineering, research, and education."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+      "source": "MIT, The GenAI Divide, 2025 — High Adoption ≠ Transformation section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "AI transformation succeeds or stalls at the human layer",
+      "source": "Site headline — The AI-Native Enterprise",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "You invested in AI. Now find out if it’s working.",
+      "source": "Site assessment banner",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Nebius Academy is part of Nebius Group (NASDAQ: NBIS), one of the world's leading AI infrastructure companies.",
+      "source": "AI-Native DNA section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "3,000+ tech professionals and researchers in our global network",
+      "source": "AI-Native DNA section — site statistic",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "16,500+ learners across the Nebius ecosystem",
+      "source": "AI-Native DNA section — site statistic",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Evolve brings a team of AI coaches into the tools your people already use.",
+      "source": "Agentic Learning Platform section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "It understands how work gets done, develops the right skills in the flow of work, and verifies progress through real tasks—not simulations.",
+      "source": "Agentic Learning Platform section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "A verified baseline of AI capability across your organization—by team, function, and role.",
+      "source": "AI Skill Assessments section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Business and technical capabilities are assessed separately, making every gap—and every priority—clear.",
+      "source": "AI Skill Assessments section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Designed around your actual workflows. Upskilling happens through real work, so new skills become part of how your teams operate.",
+      "source": "Transformation programs section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Selected from your own teams, AI Champions are trained and certified to redesign how their functions work—and help drive that change across the organization, one workflow at a time.",
+      "source": "AI Champions section",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities.",
+      "source": "Closing AI Assessment CTA",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "The AI for Smart Work program is a valuable opportunity to explore how AI can help us work in a more efficient and creative ways.",
+      "source": "Susana García, Director at TVN",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "The AI for Teachers program has allowed me to understand the potential of AI in teaching and strengthened my skills as an educator.",
+      "source": "Francisco Galdames Acosta, DUOC",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "The Intro to Machine Learning course emphasized hands-on learning, and addressed concepts with clear explanations, demystifying AI topics.",
+      "source": "Mohamed Bendraou, American Express",
+      "url": "https://academy.nebius.com/business"
+    },
+    {
+      "claim": "Nebius Academy is the education and research hub of Nebius, connecting real engineering work with professional learning and applied AI research.",
+      "source": "Built on Nebius engineering and research section",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "Courses are curated and led by experienced AI engineers, researchers, and practitioners who build and study AI systems, bringing insights from production environments and research labs.",
+      "source": "Learning from AI experts section",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "20 hours",
+      "source": "AI for Smart Work program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "6 skills",
+      "source": "AI for Smart Work program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "10 hours",
+      "source": "AI for Managers program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "5 skills",
+      "source": "AI for Managers program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "14 hours",
+      "source": "AI-Assisted Programming Foundation program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "10 skills",
+      "source": "AI-Assisted Programming Foundation program statistic",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "Our instructors enhanced their technical skills and valued the program’s relevance to their academic work.",
+      "source": "Patricio Montero Liberona, Deputy Director of Projects at Duoc UC",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "By week 2, we were building production-level agents.",
+      "source": "Dina Karakash, GuruDev Capital",
+      "url": "https://academy.nebius.com/"
+    },
+    {
+      "claim": "The tools arrived. The way people work didn't change. Evolve is the platform for the missing half of AI transformation: The human half.",
+      "source": "Evolve dedicated page — opening section",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Evolve builds a single, normalized knowledge layer for your company from three sources: our experts, your internal knowledge, and — most valuable of all — your top performers.",
+      "source": "Evolve dedicated page — The skill layer",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Connected through MCP to the tools where work already happens — calls, Salesforce, HubSpot, and more — the agent builds a real picture of each person: where they're strong, where they're stuck, and how they're progressing over time.",
+      "source": "Evolve dedicated page — The work signal",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Grounded in real activity, not self-reported surveys.",
+      "source": "Evolve dedicated page — The work signal",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Coaching arrives in Slack",
+      "source": "Evolve dedicated page — Daily coaching",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Every day, each employee gets one message: the one thing to improve from yesterday's work, the exact text, image, or screencast that teaches it, and a short check to confirm it landed.",
+      "source": "Evolve dedicated page — Daily coaching",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Two minutes. Back to work",
+      "source": "Evolve dedicated page — Daily coaching",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Evolve Coach lives where your engineers already work. It catches prompts with missing goals, weak context, or vague constraints, then teaches the fix in the moment.",
+      "source": "Evolve Coach section",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "You see how your team actually works with AI through real workflows — not surveys — and new engineers build strong habits from day one instead of month six.",
+      "source": "Evolve Coach section",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "Claude Code today. Cursor and Codex coming soon.",
+      "source": "Evolve Coach availability statement",
+      "url": "https://academy.nebius.com/business/evolve"
+    },
+    {
+      "claim": "30-minute live walkthrough. No deck-only demos. No follow-up sales sequence.",
+      "source": "Evolve demo section",
+      "url": "https://academy.nebius.com/business/evolve"
+    }
+  ]
+}
