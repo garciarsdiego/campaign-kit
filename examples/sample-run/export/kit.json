@@ -1,0 +1,558 @@
+{
+  "campaign": "Evolve — AI Readiness (Prospecting)",
+  "run_id": "20260723-183525",
+  "brief": {
+    "offer": "AI Readiness Assessment. Campaign CTA: You invested in AI. Now find out if it is working. Get an assessment of your organization’s AI readiness, plus a roadmap for your next priorities. Landing page: AI Adoption Map — https://academy.nebius.com/business/ai-adoption-assessment/en",
+    "product_context": "Evolve is the agentic learning platform narrative for what comes next. Once the assessment reveals readiness gaps, Evolve addresses the human layer by bringing AI coaches into the tools people already use, developing capability in the flow of work, and verifying progress through real tasks rather than simulations. Keep this at the continuous-capability level. The product available today is Evolve Coach for engineering teams on Claude Code; Cursor and Codex are coming soon.",
+    "audience": "Enterprise decision-makers at organizations with 250+ employees who signed the AI investment and answer for its results: CLO, VP People/L&D, Head of AI Transformation, and COO. They are accountable for organizational adoption and business impact, not end-user AI awareness.",
+    "master_pain": "The tools were deployed and the budget was spent, but the metrics are not moving. The organization is losing value from AI investments because the way people work has not changed. The exposure sits with the executive accountable for results: more pilots without measurable P&L impact, unclear capability gaps, and no defensible roadmap for fixing the human layer.",
+    "promise": "Establish where AI adoption is breaking down and what to prioritize next. The AI Readiness Assessment provides an assessment of organizational readiness plus a roadmap for next priorities. Evolve is the next-step narrative: build capability in real workflows, coach people inside the tools they use, and verify progress through real tasks rather than simulations.",
+    "proofs": [
+      {
+        "claim": "95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+        "source": "MIT, The GenAI Divide, 2025 — High Adoption ≠ Transformation section",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "Nebius Academy is part of Nebius Group (NASDAQ: NBIS), one of the world's leading AI infrastructure companies.",
+        "source": "AI-Native DNA section",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "3,000+ tech professionals and researchers in our global network.",
+        "source": "AI-Native DNA section — site statistic",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "16,500+ learners across the Nebius ecosystem.",
+        "source": "AI-Native DNA section — site statistic",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "Faculty of researchers, builders and operators from Harvard, Oxford Saïd, ESCP, JetBrains, and Databricks.",
+        "source": "Meet the faculty — institution names as listed",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "Evolve brings a team of AI coaches into the tools your people already use and verifies progress through real tasks—not simulations.",
+        "source": "Agentic Learning Platform section",
+        "url": "https://academy.nebius.com/business"
+      },
+      {
+        "claim": "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities.",
+        "source": "Closing AI Assessment CTA",
+        "url": "https://academy.nebius.com/business"
+      }
+    ],
+    "prohibited_notes": [
+      "Do not mention prices or costs; no public pricing exists.",
+      "Do not guarantee ROI or specific performance outcomes.",
+      "Do not target end users or frame the problem as basic AI awareness.",
+      "Do not use statistics, facts, client names, or institutions absent from the supplied knowledge base.",
+      "Do not name or compare competitors.",
+      "Do not present AI Skill Assessments as available today; the site marks them Coming soon.",
+      "Do not use Skillcheck or AI Learning Platform as product names.",
+      "Do not claim real-time dashboards or capability levels shown only in product screenshots.",
+      "Do not describe the business model as SaaS.",
+      "Do not use MLOps or LLM engineering terminology.",
+      "Do not overstate Evolve availability. Evolve Coach is available today for engineering teams on Claude Code; Cursor and Codex are coming soon.",
+      "Do not use AI revolution, futureproof, or digital journey.",
+      "Do not use the unsourced stance line about skilled people using AI as campaign proof."
+    ]
+  },
+  "strategy": {
+    "angles": [
+      {
+        "name": "Tools deployed. Investment made. The breakthrough that never came.",
+        "frictions_removed": [
+          "product performance",
+          "risk reversal",
+          "timeliness"
+        ],
+        "loss_framing": "The budget is committed, but the metrics are not moving. Every additional pilot launched without diagnosing the adoption gap risks extending the same pattern: activity without measurable P&L impact and greater exposure for the executive accountable for results.",
+        "proof_claims": [
+          "95% of enterprise AI pilots fail to deliver measurable P&L impact",
+          "You invested in AI. Now find out if it's working.",
+          "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities"
+        ],
+        "next_step": "Get the AI Readiness Assessment to identify where adoption is breaking down and what to prioritize before committing to more activity."
+      },
+      {
+        "name": "Stop prioritizing from an incomplete picture",
+        "frictions_removed": [
+          "expertise",
+          "capacity",
+          "timeliness"
+        ],
+        "loss_framing": "When capability gaps remain unclear, teams can spend another planning cycle addressing visible symptoms instead of the constraints holding back adoption. The loss is not only time. It is an executive roadmap that cannot clearly defend why one intervention should come before another.",
+        "proof_claims": [
+          "Part of Nebius Group (NASDAQ: NBIS), one of the world's leading AI infrastructure companies",
+          "3,000+ tech professionals and researchers in our global network",
+          "Faculty of researchers, builders and operators — Harvard, Oxford Saïd, ESCP, JetBrains, Databricks",
+          "Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities"
+        ],
+        "next_step": "Use the AI Readiness Assessment to establish the organizational gaps and create a roadmap for the next priorities."
+      },
+      {
+        "name": "Training activity is not evidence of changed work",
+        "frictions_removed": [
+          "product performance",
+          "durability",
+          "support"
+        ],
+        "loss_framing": "Capability initiatives detached from daily work can create participation without proving that behavior has changed. That leaves the signer unable to show whether people are applying AI where business value is expected—or whether the organization will revert to old ways of working.",
+        "proof_claims": [
+          "AI transformation succeeds or stalls at the human layer",
+          "Evolve brings a team of AI coaches into the tools your people already use",
+          "verifies progress through real tasks — not simulations",
+          "Evolve is the platform for the missing half of AI transformation: the human half"
+        ],
+        "next_step": "Start with the AI Readiness Assessment, then use its roadmap to determine where continuous capability-building in real workflows should be prioritized."
+      }
+    ],
+    "cadence": [
+      {
+        "theme": "Why deployed AI is not moving the metrics: distinguish tool rollout from organizational adoption and make the cost of undiagnosed gaps clear.",
+        "friction": "Product performance and risk reversal. The signer needs evidence that the problem is material and a diagnostic step before authorizing more activity.",
+        "cta": "Get the AI Readiness Assessment."
+      },
+      {
+        "theme": "How to identify the readiness gaps blocking adoption: show why a defensible sequence of priorities matters more than another broad initiative.",
+        "friction": "Expertise, capacity, and timeliness. The signer needs a credible way to decide where limited attention should go next.",
+        "cta": "Get the AI Readiness Assessment."
+      },
+      {
+        "theme": "Why AI capability must be built and verified in real work: connect assessment findings to continuous coaching and evidence from real tasks rather than simulations.",
+        "friction": "Durability, support, and product performance. The signer needs to know how capability can persist beyond one-off training without implying guaranteed business outcomes.",
+        "cta": "Get the AI Readiness Assessment."
+      }
+    ],
+    "channel_notes": "LinkedIn should build trust through a direct business argument aimed at the executive who signed the AI investment. Lead with the loss, support it with one allowed claim, and position the assessment as the practical next step. Google Search should capture problem-aware intent around queries such as “AI readiness assessment,” “why AI adoption is failing,” and “AI investment not delivering results.” The AI Readiness Assessment is the conversion offer in every channel. Evolve is supporting context for what may follow the assessment, not the primary offer; keep it at the continuous-capability level and do not imply availability beyond Evolve Coach for engineering teams on Claude Code today, with Cursor and Codex coming soon. There is no campaign history, so operate in discovery mode: test the three distinct hypotheses—failed investment, unclear prioritization, and unverified behavior change—before consolidating around a validated angle. Do not claim pricing transparency or similar-client proof because the supplied evidence does not substantiate those frictions. “AI will not replace people. Skilled people using AI will.” may be used as a brand stance, never as campaign proof."
+  },
+  "assets": [
+    {
+      "id": "google_rsa",
+      "type": "google_rsa",
+      "content": {
+        "variants": [
+          {
+            "core_angle": "Failed AI investment",
+            "hook_headlines": [
+              "AI Spend, No Measurable Gain",
+              "Your AI Metrics Are Stalled",
+              "AI Pilots, P&L Still Flat",
+              "AI Rollout, Results Missing",
+              "More AI Activity, Same Gap"
+            ],
+            "argument_headlines": [
+              "MIT: 95% Miss P&L Impact",
+              "The Human Layer Blocks AI",
+              "Find Where AI Adoption Breaks",
+              "Readiness Before More Pilots",
+              "Baseline AI Readiness First"
+            ],
+            "cta_headlines": [
+              "Get The AI Assessment",
+              "Assess AI Readiness Now",
+              "Get Your AI Adoption Map",
+              "Build Your Readiness Roadmap",
+              "Find Your Next AI Priority"
+            ],
+            "descriptions": [
+              "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+              "You invested in AI. Diagnose where adoption breaks before launching more activity.",
+              "Get a readiness baseline and a roadmap for your next priorities.",
+              "Assess organizational AI readiness and decide what to prioritize next."
+            ],
+            "paths": [
+              "ai-readiness",
+              "assessment"
+            ]
+          },
+          {
+            "core_angle": "Unclear AI priorities",
+            "hook_headlines": [
+              "Unclear Gaps Waste AI Spend",
+              "AI Priorities Lack Evidence",
+              "Planning Without A Baseline",
+              "Symptoms Hide Adoption Gaps",
+              "Your AI Roadmap Is Exposed"
+            ],
+            "argument_headlines": [
+              "Backed By Nebius Group",
+              "Part Of NASDAQ: NBIS",
+              "3,000+ Tech Professionals",
+              "AI-Native Readiness Baseline",
+              "Roadmap Built Around Gaps"
+            ],
+            "cta_headlines": [
+              "Map Your AI Readiness",
+              "Get The AI Assessment",
+              "Set Your Next AI Priorities",
+              "Build A Defensible Roadmap",
+              "Find Your Adoption Gaps"
+            ],
+            "descriptions": [
+              "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+              "Part of Nebius Group (NASDAQ: NBIS), a leading AI infrastructure company.",
+              "Establish a readiness baseline, then get a roadmap for your next priorities.",
+              "See where adoption is breaking down before choosing another broad initiative."
+            ],
+            "paths": [
+              "adoption-map",
+              "ai-roadmap"
+            ]
+          },
+          {
+            "core_angle": "Unverified behavior change",
+            "hook_headlines": [
+              "Training Done, Work Unchanged",
+              "AI Use Is Not AI Adoption",
+              "Participation Proves Little",
+              "Old Workflows Limit AI Value",
+              "AI Capability Goes Unseen"
+            ],
+            "argument_headlines": [
+              "Change Starts At Human Layer",
+              "Verify Progress In Real Tasks",
+              "Real Tasks, Not Simulations",
+              "AI Coaches In Tools People Use",
+              "Capability In Flow Of Work"
+            ],
+            "cta_headlines": [
+              "Assess The Human Layer",
+              "Get The AI Assessment",
+              "Map Readiness Before Training",
+              "Build Your Capability Roadmap",
+              "Find Where Work Must Change"
+            ],
+            "descriptions": [
+              "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+              "AI transformation succeeds or stalls at the human layer. Assess readiness first.",
+              "Evolve coaches in work tools and verifies progress through real tasks, not simulations.",
+              "Get a readiness baseline and a roadmap for your next priorities."
+            ],
+            "paths": [
+              "human-layer",
+              "readiness"
+            ]
+          }
+        ]
+      },
+      "status": "ready_for_review",
+      "issues": [],
+      "versions": [
+        {
+          "version": 1,
+          "author": "agent",
+          "timestamp": "2026-07-23T21:36:51+00:00",
+          "content": {
+            "variants": [
+              {
+                "core_angle": "Failed AI investment",
+                "hook_headlines": [
+                  "AI Spend, No Measurable Gain",
+                  "Your AI Metrics Are Stalled",
+                  "AI Pilots, P&L Still Flat",
+                  "AI Rollout, Results Missing",
+                  "More AI Activity, Same Gap"
+                ],
+                "argument_headlines": [
+                  "MIT: 95% Miss P&L Impact",
+                  "The Human Layer Blocks AI",
+                  "Find Where AI Adoption Breaks",
+                  "Readiness Before More Pilots",
+                  "Baseline AI Readiness First"
+                ],
+                "cta_headlines": [
+                  "Get The AI Assessment",
+                  "Assess AI Readiness Now",
+                  "Get Your AI Adoption Map",
+                  "Build Your Readiness Roadmap",
+                  "Find Your Next AI Priority"
+                ],
+                "descriptions": [
+                  "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+                  "You invested in AI. Diagnose where adoption breaks before launching more activity.",
+                  "Get a readiness baseline and a roadmap for your next priorities.",
+                  "Assess organizational AI readiness and decide what to prioritize next."
+                ],
+                "paths": [
+                  "ai-readiness",
+                  "assessment"
+                ]
+              },
+              {
+                "core_angle": "Unclear AI priorities",
+                "hook_headlines": [
+                  "Unclear Gaps Waste AI Spend",
+                  "AI Priorities Lack Evidence",
+                  "Planning Without A Baseline",
+                  "Symptoms Hide Adoption Gaps",
+                  "Your AI Roadmap Is Exposed"
+                ],
+                "argument_headlines": [
+                  "Backed By Nebius Group",
+                  "Part Of NASDAQ: NBIS",
+                  "3,000+ Tech Professionals",
+                  "AI-Native Readiness Baseline",
+                  "Roadmap Built Around Gaps"
+                ],
+                "cta_headlines": [
+                  "Map Your AI Readiness",
+                  "Get The AI Assessment",
+                  "Set Your Next AI Priorities",
+                  "Build A Defensible Roadmap",
+                  "Find Your Adoption Gaps"
+                ],
+                "descriptions": [
+                  "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+                  "Part of Nebius Group (NASDAQ: NBIS), a leading AI infrastructure company.",
+                  "Establish a readiness baseline, then get a roadmap for your next priorities.",
+                  "See where adoption is breaking down before choosing another broad initiative."
+                ],
+                "paths": [
+                  "adoption-map",
+                  "ai-roadmap"
+                ]
+              },
+              {
+                "core_angle": "Unverified behavior change",
+                "hook_headlines": [
+                  "Training Done, Work Unchanged",
+                  "AI Use Is Not AI Adoption",
+                  "Participation Proves Little",
+                  "Old Workflows Limit AI Value",
+                  "AI Capability Goes Unseen"
+                ],
+                "argument_headlines": [
+                  "Change Starts At Human Layer",
+                  "Verify Progress In Real Tasks",
+                  "Real Tasks, Not Simulations",
+                  "AI Coaches In Tools People Use",
+                  "Capability In Flow Of Work"
+                ],
+                "cta_headlines": [
+                  "Assess The Human Layer",
+                  "Get The AI Assessment",
+                  "Map Readiness Before Training",
+                  "Build Your Capability Roadmap",
+                  "Find Where Work Must Change"
+                ],
+                "descriptions": [
+                  "MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+                  "AI transformation succeeds or stalls at the human layer. Assess readiness first.",
+                  "Evolve coaches in work tools and verifies progress through real tasks, not simulations.",
+                  "Get a readiness baseline and a roadmap for your next priorities."
+                ],
+                "paths": [
+                  "human-layer",
+                  "readiness"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "feedback": []
+    },
+    {
+      "id": "linkedin",
+      "type": "linkedin",
+      "content": {
+        "variants": [
+          {
+            "core_angle": "Tools deployed. Investment made. The breakthrough that never came.",
+            "intro_text": "Tools deployed. Investment made. Results flat. MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact. Diagnose the gap.\n\nBefore authorizing another pilot, establish where organizational adoption is breaking down. The AI Readiness Assessment gives you an assessment of your organization's readiness and a roadmap for your next priorities.",
+            "headline": "Find the adoption gaps holding back AI impact",
+            "cta_label": "Get the AI Readiness Assessment"
+          },
+          {
+            "core_angle": "Stop prioritizing from an incomplete picture.",
+            "intro_text": "Unclear capability gaps put another planning cycle at risk. Establish what is blocking AI adoption and build a defensible roadmap for what comes next.\n\nNebius Academy is part of Nebius Group (NASDAQ: NBIS), with a global network of 3,000+ tech professionals and researchers. Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities.",
+            "headline": "Set your next AI priorities with a readiness assessment",
+            "cta_label": "Get the AI Readiness Assessment"
+          },
+          {
+            "core_angle": "Training activity is not evidence of changed work.",
+            "intro_text": "Training completed does not prove work has changed. Assess where AI adoption is breaking down before investing in more capability activity.\n\nAI transformation succeeds or stalls at the human layer. The assessment identifies readiness gaps and priorities. From there, Evolve supports continuous capability by bringing AI coaches into the tools people already use and verifying progress through real tasks-not simulations.",
+            "headline": "Turn readiness gaps into capability priorities",
+            "cta_label": "Get the AI Readiness Assessment"
+          }
+        ]
+      },
+      "status": "ready_for_review",
+      "issues": [
+        {
+          "level": "warn",
+          "rule": "soft_char_limit",
+          "message": "intro_text is 361 chars — mobile truncates at ~150 ('see more')",
+          "location": "variants[0].intro_text"
+        },
+        {
+          "level": "warn",
+          "rule": "soft_char_limit",
+          "message": "intro_text is 370 chars — mobile truncates at ~150 ('see more')",
+          "location": "variants[1].intro_text"
+        },
+        {
+          "level": "warn",
+          "rule": "soft_char_limit",
+          "message": "intro_text is 420 chars — mobile truncates at ~150 ('see more')",
+          "location": "variants[2].intro_text"
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "author": "agent",
+          "timestamp": "2026-07-23T21:36:38+00:00",
+          "content": {
+            "variants": [
+              {
+                "core_angle": "Tools deployed. Investment made. The breakthrough that never came.",
+                "intro_text": "Tools deployed. Investment made. Results flat. MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact. Diagnose the gap.\n\nBefore authorizing another pilot, establish where organizational adoption is breaking down. The AI Readiness Assessment gives you an assessment of your organization's readiness and a roadmap for your next priorities.",
+                "headline": "Find the adoption gaps holding back AI impact",
+                "cta_label": "Get the AI Readiness Assessment"
+              },
+              {
+                "core_angle": "Stop prioritizing from an incomplete picture.",
+                "intro_text": "Unclear capability gaps put another planning cycle at risk. Establish what is blocking AI adoption and build a defensible roadmap for what comes next.\n\nNebius Academy is part of Nebius Group (NASDAQ: NBIS), with a global network of 3,000+ tech professionals and researchers. Get an assessment of your organization's AI readiness, plus a roadmap for your next priorities.",
+                "headline": "Set your next AI priorities with a readiness assessment",
+                "cta_label": "Get the AI Readiness Assessment"
+              },
+              {
+                "core_angle": "Training activity is not evidence of changed work.",
+                "intro_text": "Training completed does not prove work has changed. Assess where AI adoption is breaking down before investing in more capability activity.\n\nAI transformation succeeds or stalls at the human layer. The assessment identifies readiness gaps and priorities. From there, Evolve supports continuous capability by bringing AI coaches into the tools people already use and verifying progress through real tasks-not simulations.",
+                "headline": "Turn readiness gaps into capability priorities",
+                "cta_label": "Get the AI Readiness Assessment"
+              }
+            ]
+          }
+        }
+      ],
+      "feedback": []
+    },
+    {
+      "id": "nurture_email",
+      "type": "nurture_email",
+      "content": {
+        "subject": "Your AI investment needs an adoption baseline",
+        "preheader": "Identify where readiness is breaking down before adding more activity.",
+        "body_markdown": "The tools are live. The metrics still are not moving.\n\nThat gap is common: 95% of enterprise AI pilots fail to deliver measurable P&L impact, according to MIT's *The GenAI Divide* (2025).\n\nTool rollout is not the same as organizational adoption. AI transformation succeeds or stalls at the human layer-where unclear capability gaps can turn more pilots into more activity without measurable progress.\n\nThe AI Readiness Assessment gives you a baseline of your organization's readiness and a roadmap for what to prioritize next.\n\n[Get the AI Readiness Assessment](https://academy.nebius.com/business/ai-adoption-assessment/en)\n\nFrom there, Evolve can help build capability in the flow of work and verify progress through real tasks-not simulations.",
+        "cta_label": "Get the AI Readiness Assessment",
+        "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+      },
+      "status": "ready_for_review",
+      "issues": [],
+      "versions": [
+        {
+          "version": 1,
+          "author": "agent",
+          "timestamp": "2026-07-23T21:36:38+00:00",
+          "content": {
+            "subject": "Your AI investment needs an adoption baseline",
+            "preheader": "Identify where readiness is breaking down before adding more activity.",
+            "body_markdown": "The tools are live. The metrics still are not moving.\n\nThat gap is common: 95% of enterprise AI pilots fail to deliver measurable P&L impact, according to MIT's *The GenAI Divide* (2025).\n\nTool rollout is not the same as organizational adoption. AI transformation succeeds or stalls at the human layer-where unclear capability gaps can turn more pilots into more activity without measurable progress.\n\nThe AI Readiness Assessment gives you a baseline of your organization's readiness and a roadmap for what to prioritize next.\n\n[Get the AI Readiness Assessment](https://academy.nebius.com/business/ai-adoption-assessment/en)\n\nFrom there, Evolve can help build capability in the flow of work and verify progress through real tasks-not simulations.",
+            "cta_label": "Get the AI Readiness Assessment",
+            "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+          }
+        }
+      ],
+      "feedback": []
+    },
+    {
+      "id": "lp_hero",
+      "type": "lp_hero",
+      "content": {
+        "options": [
+          {
+            "lead_type": "pain",
+            "headline": "AI investment made. No measurable impact.",
+            "subhead": "The AI Readiness Assessment identifies where adoption is breaking down and maps your next priorities. MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+            "cta_label": "Take the assessment",
+            "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+          },
+          {
+            "lead_type": "outcome",
+            "headline": "A clear AI adoption roadmap starts with the gaps",
+            "subhead": "When AI investment is not moving the metrics, assess organizational readiness and set defensible priorities with Nebius Academy, part of Nebius Group (NASDAQ: NBIS).",
+            "cta_label": "Take the assessment",
+            "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+          }
+        ]
+      },
+      "status": "ready_for_review",
+      "issues": [],
+      "versions": [
+        {
+          "version": 1,
+          "author": "agent",
+          "timestamp": "2026-07-23T21:36:41+00:00",
+          "content": {
+            "options": [
+              {
+                "lead_type": "pain",
+                "headline": "You invested in AI. The metrics are not moving.",
+                "subhead": "The AI Readiness Assessment identifies where adoption is breaking down and maps your next priorities. MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+                "cta_label": "Take the assessment",
+                "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+              },
+              {
+                "lead_type": "outcome",
+                "headline": "A clear AI adoption roadmap starts with the gaps",
+                "subhead": "When AI investment is not moving the metrics, assess organizational readiness and set defensible priorities with Nebius Academy, part of Nebius Group (NASDAQ: NBIS).",
+                "cta_label": "Take the assessment",
+                "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+              }
+            ]
+          }
+        },
+        {
+          "version": 2,
+          "author": "agent-regenerate",
+          "timestamp": "2026-07-23T21:40:58+00:00",
+          "content": {
+            "options": [
+              {
+                "lead_type": "pain",
+                "headline": "AI investment made. No measurable impact.",
+                "subhead": "The AI Readiness Assessment identifies where adoption is breaking down and maps your next priorities. MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact.",
+                "cta_label": "Take the assessment",
+                "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+              },
+              {
+                "lead_type": "outcome",
+                "headline": "A clear AI adoption roadmap starts with the gaps",
+                "subhead": "When AI investment is not moving the metrics, assess organizational readiness and set defensible priorities with Nebius Academy, part of Nebius Group (NASDAQ: NBIS).",
+                "cta_label": "Take the assessment",
+                "cta_url": "https://academy.nebius.com/business/ai-adoption-assessment/en"
+              }
+            ]
+          }
+        }
+      ],
+      "feedback": [
+        {
+          "timestamp": "2026-07-23T21:40:58+00:00",
+          "author": "human",
+          "text": "Make option A colder and more direct; keep the MIT stat framing in the subhead."
+        }
+      ]
+    }
+  ],
+  "final_urls": {
+    "google_rsa": [
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=google&utm_medium=cpc&utm_content=google_rsa-v1",
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=google&utm_medium=cpc&utm_content=google_rsa-v2",
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=google&utm_medium=cpc&utm_content=google_rsa-v3"
+    ],
+    "linkedin": [
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=linkedin&utm_medium=paid_social&utm_content=linkedin-v1",
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=linkedin&utm_medium=paid_social&utm_content=linkedin-v2",
+      "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=linkedin&utm_medium=paid_social&utm_content=linkedin-v3"
+    ],
+    "nurture_email": "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=email&utm_medium=nurture&utm_content=nurture_email-t1",
+    "lp_hero": "https://academy.nebius.com/business/ai-adoption-assessment/en?utm_campaign=evolve_ai_readiness_2026q3&utm_source=direct&utm_medium=lp&utm_content=lp_hero"
+  }
+}

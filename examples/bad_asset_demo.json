@@ -1,0 +1,42 @@
+{
+  "id": "google_rsa",
+  "type": "google_rsa",
+  "content": {
+    "variants": [
+      {
+        "core_angle": "Deliberately broken demo variant",
+        "hook_headlines": [
+          "See Your Full AI Readiness Reports",
+          "Is Your AI Investment Working",
+          "Find Gaps in Your AI Skills",
+          "Where Does AI Training Stall",
+          "Your Team Sets the AI Pace"
+        ],
+        "argument_headlines": [
+          "Baseline AI Capability by Team",
+          "Measured in Real Workflows",
+          "Built on the Human Layer",
+          "Evidence Over Feature Lists",
+          "A Roadmap for Next Priorities"
+        ],
+        "cta_headlines": [
+          "Take the AI Assessment",
+          "Map Your AI Readiness",
+          "Start With a Baseline",
+          "Assess Your Organization",
+          "Book Your Assessment"
+        ],
+        "descriptions": [
+          "Unlock the power of AI across your organization with a guided readiness assessment.",
+          "87% of teams see better results after a readiness review.",
+          "Get a verified baseline of AI capability across your organization, by team and role.",
+          "Take the assessment and get a roadmap for your next priorities."
+        ],
+        "paths": [
+          "assessment",
+          "readiness"
+        ]
+      }
+    ]
+  }
+}

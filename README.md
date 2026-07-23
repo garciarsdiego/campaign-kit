@@ -1,0 +1,104 @@
+# Campaign Kit
+
+An agent that turns a product page into a validated, launch-ready B2B
+campaign kit — with guardrails a marketer can actually trust in production.
+
+Built as the Track B take-home for Nebius Academy. Input: a product page URL,
+a one-pager, or a short brief. Output: a coordinated mini-campaign —
+**2–3 LinkedIn ad variants · 2–3 Google Search RSAs · 1 nurture email ·
+a landing-page hero (A/B)** — generated, validated, human-approved, and
+exported in platform-ready formats.
+
+## Why trust it
+
+Three design decisions do the work most "AI copy generators" skip:
+
+1. **Evidence only.** Every claim, number and name in generated copy must
+   exist in [config/brand.yml](config/brand.yml) `allowed_claims` — each one
+   a literal quote from the public site with its source URL. If the price
+   isn't public, the copy doesn't state a price. If a product page says
+   "Coming soon", the copy can't sell it as available today.
+2. **Validation is code, not vibes.** A deterministic validator
+   ([src/validate.py](src/validate.py)) counts characters, blocks AI-slop
+   phrases, rejects unsourced numbers, and enforces platform rules (RSA
+   30/90, LinkedIn truncation tiers, single CTA). LLMs don't count — code
+   does. Failed assets regenerate automatically with the violations in
+   context (max 2 attempts, then they're flagged for human editing).
+3. **A human steers.** Nothing exports without approval. The review UI
+   supports approve · request changes (regenerates only that asset) ·
+   edit inline — every decision logged to an append-only audit trail.
+
+## Quickstart
+
+```bash
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+copy .env.example .env   # add your OpenAI + Context.dev keys
+set PYTHONUTF8=1
+.venv\Scripts\streamlit run app.py
+```
+
+Or run headless: `.venv\Scripts\python -m src.pipeline` (add `--live` to
+scrape fresh instead of using cached fixtures; add `--url <any page>` for
+out-of-base mode). A complete run is included in
+[examples/sample-run](examples/sample-run) so you can inspect real output
+without spending a token.
+
+## One agent, many surfaces
+
+The agent is not the code — it is the versioned knowledge in this repo:
+prompts, specs, brand rules, and a playbook. Surfaces are interchangeable:
+
+| Surface | Entry point |
+|---|---|
+| Claude Code | skill `campaign-kit` ([.claude/skills/campaign-kit](.claude/skills/campaign-kit/SKILL.md)) |
+| Codex & AGENTS.md-aware CLIs | [AGENTS.md](AGENTS.md) |
+| Gemini CLI | [GEMINI.md](GEMINI.md) |
+| Deterministic pipeline | `python -m src.pipeline` |
+| Review & approval UI | `streamlit run app.py` |
+
+Every surface writes the same run format
+([docs/run-format.md](docs/run-format.md)), so the review UI governs any
+output regardless of where it was generated. Full flow and file map:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · canonical behavior:
+[agent/PLAYBOOK.md](agent/PLAYBOOK.md).
+
+## Where the thinking lives
+
+| Artifact | What it encodes | How to edit |
+|---|---|---|
+| [prompts/](prompts) | Messaging strategy: loss-aversion framing, the 5/5/5 RSA structure, channel voice | Any text editor — plain markdown |
+| [config/platform_specs.yml](config/platform_specs.yml) | Hard platform limits + soft truncation tiers + UTM taxonomy | YAML |
+| [config/quality_rules.yml](config/quality_rules.yml) | AI-slop blocklist, vague-claim rules, sensationalism bans, evidence policy | YAML |
+| [config/brand.yml](config/brand.yml) | Voice, allowed claims (with sources), prohibitions, offer, persona | YAML |
+| [kb/company_kb.json](kb/company_kb.json) | The knowledge base: claims extracted from public pages, each with source URL | Regenerate via `python -m src.ingest` |
+
+## Out-of-base inputs
+
+Any URL outside the knowledge base still works — deliberately, with extra
+steps made visible: the pipeline builds an ad-hoc knowledge base from the
+provided page, marks **every** claim as an assumption, validates numbers
+against that ad-hoc base only, and the UI banners the run as out-of-base.
+Cold starts are a trust feature, not an edge case.
+
+## Marked seams & assumptions
+
+- **Seam (mocked by design):** [src/webhook_stub.py](src/webhook_stub.py) —
+  where the inbound engine would pick up the captured lead (enrichment,
+  qualification, routing — using the lead's own assessment answers).
+- **Assumption:** brand voice is inferred from the public site; no internal
+  guideline was available. Stated in `config/brand.yml`.
+- **Tradeoff:** no live push to ad platforms — the export produces a Google
+  Ads Editor-ready CSV (exact import columns) and a LinkedIn-ready CSV, with
+  UTM taxonomy applied. The production version would add platform APIs,
+  queues, and idempotency.
+
+## How this was built
+
+This repo was built AI-native, the same pattern it implements: I directed
+agents (Claude Code, multi-agent orchestration, voice dictation for the
+strategy interviews, Context.dev for grounded extraction) working from specs
+I wrote — the prompts, platform rules, brand guardrails and approval flow
+above. My focused time went where judgment lives: scope, messaging strategy,
+claim curation, copy review, and QA. That is also how I would operate this
+role: build the system, keep the human on the wheel.

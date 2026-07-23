@@ -1,0 +1,12 @@
+{"ts": "2026-07-23T21:35:43+00:00", "event": "stage_completed", "stage": "brief"}
+{"ts": "2026-07-23T21:36:26+00:00", "event": "stage_completed", "stage": "strategy"}
+{"ts": "2026-07-23T21:36:38+00:00", "event": "generated", "asset": "linkedin", "usage": {"input_tokens": 3644, "output_tokens": 549, "total_tokens": 4193}}
+{"ts": "2026-07-23T21:36:38+00:00", "event": "validated", "asset": "linkedin", "errors": 0, "warns": 3}
+{"ts": "2026-07-23T21:36:38+00:00", "event": "generated", "asset": "nurture_email", "usage": {"input_tokens": 3683, "output_tokens": 457, "total_tokens": 4140}}
+{"ts": "2026-07-23T21:36:38+00:00", "event": "validated", "asset": "nurture_email", "errors": 0, "warns": 0}
+{"ts": "2026-07-23T21:36:41+00:00", "event": "generated", "asset": "lp_hero", "usage": {"input_tokens": 3670, "output_tokens": 458, "total_tokens": 4128}}
+{"ts": "2026-07-23T21:36:41+00:00", "event": "validated", "asset": "lp_hero", "errors": 0, "warns": 0}
+{"ts": "2026-07-23T21:36:51+00:00", "event": "generated", "asset": "google_rsa", "usage": {"input_tokens": 3900, "output_tokens": 1591, "total_tokens": 5491}}
+{"ts": "2026-07-23T21:36:51+00:00", "event": "validated", "asset": "google_rsa", "errors": 0, "warns": 0}
+{"ts": "2026-07-23T21:36:51+00:00", "event": "run_completed", "duration_s": 86.5, "totals": {"input_tokens": 23667, "output_tokens": 5829, "total_tokens": 29496, "cost_usd_estimate": 0.0879}}
+{"ts": "2026-07-23T21:40:58+00:00", "event": "regenerated", "asset": "lp_hero", "trigger": "human_feedback", "feedback": "Make option A colder and more direct; keep the MIT stat framing in the subhead.", "remaining_errors": 0, "usage": {"input_tokens": 3853, "output_tokens": 216, "total_tokens": 4069}}
