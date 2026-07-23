@@ -5,6 +5,7 @@ Run: streamlit run app.py"""
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 import streamlit as st
 import yaml
@@ -23,7 +24,7 @@ ASSET_LABELS = {
     "lp_hero": "Landing Page Hero",
 }
 
-st.set_page_config(page_title="Campaign Agent — Review", layout="wide")
+st.set_page_config(page_title="Campaign Kit — Review", layout="wide")
 
 
 # ---------- state helpers (all state lives in st.session_state) ----------
@@ -37,6 +38,30 @@ def list_runs() -> list[str]:
         return []
     return sorted((d.name for d in RUNS_DIR.iterdir()
                    if d.is_dir() and (d / "run.json").exists()), reverse=True)
+
+
+def run_meta(run_id: str) -> dict:
+    """Lightweight run.json read for selector labels and default selection."""
+    try:
+        return json.loads((RUNS_DIR / run_id / "run.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def run_label(run_id: str) -> str:
+    """Human-readable selector label, e.g. '23 Jul 18:41 · example.com · out-of-base'.
+    The selectbox value stays the raw run id — this only affects display."""
+    try:
+        when = datetime.strptime(run_id, "%Y%m%d-%H%M%S").strftime("%d %b %H:%M")
+    except ValueError:
+        when = run_id
+    meta = run_meta(run_id)
+    source = meta.get("source_url") or pipeline.DEFAULT_URL
+    domain = urlparse(source).netloc or source
+    label = f"{when} · {domain}"
+    if meta.get("out_of_base"):
+        label += " · out-of-base"
+    return label
 
 
 def load_run(run_id: str) -> None:
@@ -103,10 +128,16 @@ with st.sidebar:
     available_runs = list_runs()
     if available_runs:
         # Any run opens here — including runs created by other surfaces
-        # (the agent pack) — default is the most recent.
+        # (the agent pack). Default is the most recent on-brand run;
+        # out-of-base test runs only win when no base run exists.
         current = st.session_state.get("run", {}).get("run_id")
-        index = available_runs.index(current) if current in available_runs else 0
-        selected = st.selectbox("Run", available_runs, index=index)
+        if current in available_runs:
+            index = available_runs.index(current)
+        else:
+            index = next((i for i, rid in enumerate(available_runs)
+                          if not run_meta(rid).get("out_of_base")), 0)
+        selected = st.selectbox("Run", available_runs, index=index,
+                                format_func=run_label)
         if selected != current:
             load_run(selected)
     else:
@@ -125,7 +156,7 @@ with st.sidebar:
 
 # ---------- header ----------
 
-st.title("Campaign Agent")
+st.title("Campaign Kit")
 if "run" not in st.session_state:
     st.info("No run loaded. Use **Run pipeline** in the sidebar, or select an existing run.")
     st.stop()
