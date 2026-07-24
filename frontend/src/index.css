@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* Two-tier type system lifted from the real academy.nebius.com stylesheet
+ * (webflow.academy.nebius.com mirror, fetched 2026-07-23):
+ *   - Body copy on the live site runs on "Inter 28" (an optical-size cut of
+ *     the Inter variable font) — plain Inter is the closest static match,
+ *     already bundled below.
+ *   - Nav, buttons, labels and headings on the live site are set in
+ *     "Inter Tight" (41 font-family declarations — the single most common
+ *     value in the stylesheet, ahead of body text). Inter Tight is itself
+ *     open-source (SIL OFL, same foundry as Inter) so it is bundled verbatim
+ *     via @fontsource, no substitution needed.
+ * Both self-hosted — no external font CDN. */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter-tight/500.css";
+@import "@fontsource/inter-tight/600.css";
+@import "@fontsource/inter-tight/700.css";
+
+/*
+ * Design tokens — Nebius Academy brand identity.
+ * Colors: kb/brand_palette.json (#7554c4 primary, #ac9cdc / #1f2784
+ * secondary). Values below are the OKLCH conversion of those exact hexes so
+ * the palette stays perceptually uniform across shades while remaining
+ * pixel-true to the brand at the anchor stops. Committed dark theme — this is
+ * a production tool, not a light/dark-adaptive surface.
+ *
+ * Radii: the live site's own scale is dominated by 8/12/16px card corners
+ * (61/54/69 occurrences respectively) — already an exact match for Tailwind's
+ * default rounded-lg/xl/2xl, which is why no --radius-* overrides live here.
+ * The one real mismatch was buttons: the site's `.btn`/`.btn_main_wrap` use a
+ * radius >= half the button height (a true pill), not a soft rectangle — see
+ * Button.tsx, switched to rounded-full to match.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg-base: oklch(15.7% 0.028 297.3); /* #0e0a17 */
+  --color-bg-raised: oklch(20.8% 0.043 297.1); /* #1a1329 */
+  --color-bg-raised-2: oklch(24.6% 0.056 297.5); /* #241a38 */
+  --color-bg-inset: oklch(18.7% 0.038 297.1); /* #150f22 */
+
+  --color-primary: oklch(53.7% 0.168 293.5); /* #7554c4 */
+  --color-primary-hover: oklch(66.5% 0.128 296); /* #9b82d9 */
+  --color-secondary-light: oklch(73% 0.093 295.5); /* #ac9cdc */
+  --color-secondary-dark: oklch(33.7% 0.153 271.2); /* #1f2784 */
+
+  --color-text: oklch(95.3% 0.011 297.6); /* #f0eef6 */
+  --color-text-muted: oklch(78.3% 0.042 299.6); /* #bcb3d0 */
+  --color-text-faint: oklch(64.1% 0.056 295.9); /* #8f86ab */
+
+  --color-success: oklch(81.2% 0.125 152.4); /* #7fd99a */
+  --color-warning: oklch(83.1% 0.131 83.9); /* #f0c05a */
+  --color-danger: oklch(74.5% 0.127 25.8); /* #f28b82 */
+
+  --color-border: oklch(95.3% 0.011 297.6 / 10%);
+  --color-border-strong: oklch(95.3% 0.011 297.6 / 18%);
+
+  /* Semantic z-index scale — every stacking context in the app names one of
+     these instead of picking an arbitrary number. */
+  --z-index-sticky: 10;
+  --z-index-dropdown: 20;
+  --z-index-overlay: 30;
+  --z-index-modal: 40;
+  --z-index-tooltip: 50;
+  --z-index-toast: 60;
+
+  --animate-fade-up: fade-up 0.24s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg-base);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--color-primary) 55%, transparent);
+    color: var(--color-text);
+  }
+
+  /* Headings, buttons and other UI chrome switch to Inter Tight with the
+   * same tight negative tracking the live site uses on its own nav/buttons
+   * (its stylesheet runs -0.01em to -0.02em on this class of element). Body
+   * copy and form inputs stay on plain Inter at normal tracking. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  button {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+
+  /* Quiet, brand-tinted scrollbars instead of the OS default. */
+  * {
+    scrollbar-color: var(--color-bg-raised-2) transparent;
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .measure {
+    max-width: 75ch;
+  }
+}
