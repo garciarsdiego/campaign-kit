@@ -1,0 +1,191 @@
+{
+ "status": "ok",
+ "brand": {
+  "domain": "globalbot.com.br",
+  "title": "Globalbot",
+  "description": "Globalbot is a leading software company specializing in chatbot platform software. They offer a cutting-edge chatbot platform for businesses, enabling them to drive sales and enhance customer service through a blend of artificial intelligence and human interaction. With over 200 clients in Brazil, Globalbot's platform automates customer service, sales processes, and relationship management by leveraging virtual assistants and AI technology.",
+  "slogan": "Automate sales and support with AI-powered chatbots for businesses.",
+  "colors": [
+   {
+    "hex": "#fc6505",
+    "name": "Blaze Orange"
+   },
+   {
+    "hex": "#edb47a",
+    "name": "Surprise Amber"
+   },
+   {
+    "hex": "#269eee",
+    "name": "Button Blue"
+   }
+  ],
+  "logos": [
+   {
+    "url": "https://media.brand.dev/130a147c-8d7f-47e1-a689-a227a8ca9e37.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#fa6608",
+      "name": "Blaze Orange"
+     },
+     {
+      "hex": "#edb47a",
+      "name": "Surprise Amber"
+     }
+    ],
+    "resolution": {
+     "width": 200,
+     "height": 200,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   },
+   {
+    "url": "https://media.brand.dev/3cbd6e68-6ee5-4b2f-853f-cf554171bb93.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#f35c34",
+      "name": "Hot Embers"
+     },
+     {
+      "hex": "#343434",
+      "name": "Jet"
+     }
+    ],
+    "resolution": {
+     "width": 1200,
+     "height": 600,
+     "aspect_ratio": 2
+    },
+    "type": "logo"
+   },
+   {
+    "url": "https://media.brand.dev/280d8432-161a-47ca-ae8e-155afd02d689.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#fc6505",
+      "name": "Blaze Orange"
+     }
+    ],
+    "resolution": {
+     "width": 400,
+     "height": 400,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   },
+   {
+    "url": "https://media.brand.dev/0ddfb21f-e1f1-4dbd-891b-c5f0d00812b0.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#fc6505",
+      "name": "Blaze Orange"
+     }
+    ],
+    "resolution": {
+     "width": 508,
+     "height": 508,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   },
+   {
+    "url": "https://media.brand.dev/f9c1af1e-d95f-4dcf-9c82-6d375a2088db.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#fc6505",
+      "name": "Blaze Orange"
+     }
+    ],
+    "resolution": {
+     "width": 508,
+     "height": 508,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   }
+  ],
+  "backdrops": [
+   {
+    "url": "https://media.brand.dev/daf82256-fb79-4d7b-bef5-d67535489da7.png",
+    "colors": [
+     {
+      "hex": "#848484",
+      "name": "Dover Grey"
+     },
+     {
+      "hex": "#454545",
+      "name": "Machine Gun Metal"
+     },
+     {
+      "hex": "#f2f2f2",
+      "name": "Bleached Silk"
+     }
+    ],
+    "resolution": {
+     "width": 1128,
+     "height": 191,
+     "aspect_ratio": 5.91
+    }
+   }
+  ],
+  "address": {
+   "street": "Rod SC-401, 4150",
+   "city": "Florianópolis",
+   "country": "BRAZIL",
+   "country_code": "BR",
+   "state_province": "Santa Catarina",
+   "postal_code": "88032005"
+  },
+  "socials": [
+   {
+    "type": "facebook",
+    "url": "https://facebook.com/globalbot"
+   },
+   {
+    "type": "instagram",
+    "url": "https://instagram.com/globalbot"
+   },
+   {
+    "type": "linkedin",
+    "url": "https://linkedin.com/company/globalbot"
+   },
+   {
+    "type": "x",
+    "url": "https://x.com/twitter"
+   }
+  ],
+  "email": "roberto@globalbot.com.br",
+  "is_nsfw": false,
+  "industries": {
+   "eic": [
+    {
+     "industry": "Technology",
+     "subindustry": "Software (B2B)"
+    },
+    {
+     "industry": "Technology",
+     "subindustry": "Artificial Intelligence & Machine Learning"
+    }
+   ]
+  },
+  "links": {
+   "careers": null,
+   "terms": null,
+   "contact": "https://globalbot.com.br/contato",
+   "privacy": "https://globalbot.com.br/politica-de-privacidade/",
+   "blog": "https://globalbot.com.br/blog/",
+   "pricing": "https://globalbot.com.br/precos-chatbots/"
+  },
+  "primary_language": "portuguese"
+ },
+ "code": 200,
+ "key_metadata": {
+  "credits_consumed": 10,
+  "credits_remaining": 16026
+ }
+}

@@ -126,27 +126,100 @@ def _brand_name_from_domain(domain: str) -> str:
     return " ".join(w[0].upper() + w[1:] for w in words)
 
 
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def _relative_luminance(rgb: tuple[int, int, int]) -> float:
+    def chan(c: int) -> float:
+        c = c / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb
+    return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b)
+
+
+def _contrast_ratio(rgb1: tuple[int, int, int], rgb2: tuple[int, int, int]) -> float:
+    l1, l2 = _relative_luminance(rgb1), _relative_luminance(rgb2)
+    lighter, darker = max(l1, l2), min(l1, l2)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def _contrast_text_color(bg_hex: str) -> str:
+    """White text on the brand color if that hits WCAG AA (>=4.5:1),
+    otherwise a dark, near-page-background text color."""
+    try:
+        rgb = _hex_to_rgb(bg_hex)
+    except (ValueError, IndexError):
+        return "#ffffff"
+    white_contrast = _contrast_ratio(rgb, (255, 255, 255))
+    return "#ffffff" if white_contrast >= 4.5 else "#0e0a17"
+
+
+def _shade_hex(hex_color: str, amount: float) -> str:
+    """Lighten (amount > 0) or darken (amount < 0) a hex color, amount in
+    [-1, 1]. Used to build a subtle gradient around one brand primary color."""
+    try:
+        r, g, b = _hex_to_rgb(hex_color)
+    except (ValueError, IndexError):
+        return hex_color
+    if amount >= 0:
+        r = round(r + (255 - r) * amount)
+        g = round(g + (255 - g) * amount)
+        b = round(b + (255 - b) * amount)
+    else:
+        f = 1 + amount
+        r, g, b = round(r * f), round(g * f), round(b * f)
+    r, g, b = (max(0, min(255, v)) for v in (r, g, b))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
 class RunBrand:
     """Resolved advertiser identity for one run's mockups (Google/LinkedIn/
-    email). Mirrors frontend/src/lib/format.ts resolveRunBrand()."""
+    email). Mirrors frontend/src/lib/format.ts resolveRunBrand(). When a real
+    run_brand (Context.dev Brand API result) is available for an out-of-base
+    run, `primary`/`logo_data_uri` carry the real brand color/logo and
+    `cta_text` is the contrast-safe text color for CTAs painted in that
+    color; both are None for the base brand and for any out-of-base run
+    without resolved brand data (fallback: initial-square avatar, neutral
+    palette)."""
 
-    __slots__ = ("name", "domain", "email", "initial", "is_base")
+    __slots__ = ("name", "domain", "email", "initial", "is_base",
+                "primary", "logo_data_uri", "cta_text")
 
-    def __init__(self, name: str, domain: str, email: str, is_base: bool):
+    def __init__(self, name: str, domain: str, email: str, is_base: bool,
+                primary: str | None = None, logo_data_uri: str | None = None):
         self.name = name
         self.domain = domain
         self.email = email
         self.is_base = is_base
         self.initial = (name.strip()[:1] or domain[:1] or "?").upper()
+        self.primary = primary
+        self.logo_data_uri = logo_data_uri
+        self.cta_text = _contrast_text_color(primary) if primary else None
 
 
-def _resolve_run_brand(source_url: str | None, out_of_base: bool) -> RunBrand:
+def _resolve_run_brand(source_url: str | None, out_of_base: bool,
+                       run_brand: dict | None = None) -> RunBrand:
     """The advertiser shown in mockups must always be the run's own brand,
     never the Nebius Academy base brand, once out_of_base is true (the bug:
     an out-of-base run's mockups showed "Nebius Academy" + its logo as the
-    advertiser regardless of which brand the run was actually about)."""
+    advertiser regardless of which brand the run was actually about). The UI
+    chrome itself stays Nebius violet regardless — only run_brand's real
+    name/colors/logo dress up the out-of-base mockups; the base brand never
+    uses run_brand even when one happens to exist on disk."""
     if not out_of_base:
         return RunBrand(BASE_BRAND_NAME, NO_SOURCE_DOMAIN, BASE_EMAIL, is_base=True)
+    if run_brand:
+        domain = run_brand.get("domain") or (_extract_domain(source_url) if source_url
+                                             else FALLBACK_OOB_DOMAIN)
+        name = run_brand.get("name") or _brand_name_from_domain(domain)
+        colors = run_brand.get("colors") or {}
+        return RunBrand(name, domain, f"contato@{domain}", is_base=False,
+                        primary=colors.get("primary"),
+                        logo_data_uri=run_brand.get("logo_data_uri"))
     if source_url:
         domain = _extract_domain(source_url)
         name = _brand_name_from_domain(domain)
@@ -227,14 +300,44 @@ def _logo_icon(size: int, circle: int | None = None) -> str:
 
 def _brand_mark(brand: "RunBrand", size: int, circle: int | None = None) -> str:
     """Advertiser avatar mark: the real Nebius Academy logo for base runs;
-    a plain initial square on a neutral background for every out-of-base
-    run, so the run's own brand never gets shown wearing Nebius' logo."""
+    the run's own real logo (from run_brand.json) when the Brand API
+    resolved one; otherwise a plain initial square on a neutral background,
+    so the run's own brand never gets shown wearing Nebius' logo."""
+    if brand.logo_data_uri:
+        inner = (f'<span class="logo-icon" style="width:{size}px;height:{size}px;'
+                f"background-image:url('{_esc_attr(brand.logo_data_uri)}')\">"
+                f'</span>')
+        if circle is None:
+            return inner
+        return f'<span class="badge-circle" style="width:{circle}px;height:{circle}px">{inner}</span>'
     if brand.is_base:
         return _logo_icon(size, circle=circle)
     box = circle if circle is not None else size
     font_size = max(11, round(box * 0.46))
     return (f'<span class="badge-initial" style="width:{box}px;height:{box}px;'
            f'font-size:{font_size}px">{_esc(brand.initial)}</span>')
+
+
+def _brand_cta_style(brand: "RunBrand") -> str:
+    """Inline style for a CTA button painted in the run's real brand color
+    (LinkedIn/email CTAs), contrast-safe text; empty string (falls back to
+    the static Nebius-violet CSS class) when there's no resolved brand
+    color."""
+    if not brand.primary:
+        return ""
+    return f' style="background:{_esc_attr(brand.primary)};color:{_esc_attr(brand.cta_text)}"'
+
+
+def _brand_gradient_style(brand: "RunBrand") -> str:
+    """Inline style for a brand-colored gradient band (LinkedIn hero strip,
+    LP hero panel); empty string (falls back to the static Nebius gradient)
+    when there's no resolved brand color."""
+    if not brand.primary:
+        return ""
+    dark = _shade_hex(brand.primary, -0.35)
+    light = _shade_hex(brand.primary, 0.35)
+    gradient = f"linear-gradient(135deg,{dark},{brand.primary},{light})"
+    return f' style="background:{_esc_attr(gradient)}"'
 
 
 # ---------- per-asset mockups (mirror frontend/src/components/results/mockups/*.tsx) ----------
@@ -298,10 +401,10 @@ def _linkedin_mockup(variant: dict, domain: str, brand: "RunBrand") -> str:
     <span class="chip chip-{fold_tone}">{fold_text}</span>
   </div>
   <p class="li-intro">{intro_html}</p>
-  <div class="li-hero">{_brand_mark(brand, 40)}</div>
+  <div class="li-hero"{_brand_gradient_style(brand)}>{_brand_mark(brand, 40)}</div>
   <div class="li-footer">
     <div class="li-footer-text"><p class="li-domain">{_esc(domain)}</p><p class="li-headline">{_esc(variant["headline"])}</p></div>
-    <span class="li-cta">{_esc(variant["cta_label"])}</span>
+    <span class="li-cta"{_brand_cta_style(brand)}>{_esc(variant["cta_label"])}</span>
   </div>
 </div>'''
 
@@ -324,17 +427,17 @@ def _email_mockup(content: dict, brand: "RunBrand") -> str:
   </div>
   <div class="email-body">
     {body_html}
-    <div class="email-cta-wrap"><span class="email-cta">{_esc(content["cta_label"])}</span></div>
+    <div class="email-cta-wrap"><span class="email-cta"{_brand_cta_style(brand)}>{_esc(content["cta_label"])}</span></div>
   </div>
   <div class="email-footer">{_esc(brand.name)} &middot; Sent because you subscribed to product updates &middot; <span class="underline">Unsubscribe</span></div>
 </div>'''
 
 
-def _hero_mockup(option: dict) -> str:
+def _hero_mockup(option: dict, brand: "RunBrand") -> str:
     label = LEAD_LABEL.get(option["lead_type"], option["lead_type"])
     return f'''<div class="mockup mockup-hero">
   <p class="hero-tag">{_esc(label)}</p>
-  <div class="hero-panel">
+  <div class="hero-panel"{_brand_gradient_style(brand)}>
     <h3 class="hero-headline">{_esc(option["headline"])}</h3>
     <p class="hero-subhead">{_esc(option["subhead"])}</p>
     <span class="hero-cta">{_esc(option["cta_label"])}</span>
@@ -397,7 +500,7 @@ def _asset_variants_html(record: dict, domain: str, persisted: dict, brand: "Run
     # lp_hero
     return "".join(
         _variant_control(asset_type, i, LEAD_SHORT_LABEL.get(o["lead_type"], f"Option {i + 1}"),
-                        _hero_mockup(o), persisted.get(str(i)))
+                        _hero_mockup(o, brand), persisted.get(str(i)))
         for i, o in enumerate(content["options"]))
 
 
@@ -844,11 +947,11 @@ updateExportCount();
 
 # ---------- top-level build ----------
 
-def build_html(run: dict) -> str:
+def build_html(run: dict, run_brand: dict | None = None) -> str:
     run_id = run.get("run_id", "unknown")
     out_of_base = bool(run.get("out_of_base"))
     source_url = run.get("source_url")
-    brand = _resolve_run_brand(source_url, out_of_base)
+    brand = _resolve_run_brand(source_url, out_of_base, run_brand)
     # The breadcrumb/footer domain always follows the run's own brand once
     # out_of_base is true — never the Nebius base domain (_extract_domain's
     # fallback exists for the base-run "no source_url" case only).
@@ -915,8 +1018,15 @@ def render(run_dir: Path | str) -> Path:
     must never fail a run (src/pipeline.py) wrap this in try/except."""
     run_dir = Path(run_dir)
     run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    run_brand = None
+    brand_path = run_dir / "run_brand.json"
+    if brand_path.exists():
+        try:
+            run_brand = json.loads(brand_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            run_brand = None
     out_path = run_dir / "review.html"
-    out_path.write_text(build_html(run), encoding="utf-8")
+    out_path.write_text(build_html(run, run_brand), encoding="utf-8")
     return out_path
 
 

@@ -3,7 +3,9 @@ validate/regenerate → runs/<timestamp>/ with run.json, readable assets and an
 append-only audit log. Run: python -m src.pipeline [--live]"""
 
 import argparse
+import base64
 import json
+import mimetypes
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -11,9 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
+import httpx
 import yaml
 
-from . import export, generate, ingest, llm, review_html
+from . import contextdev, export, generate, ingest, llm, review_html
 from .schemas import CampaignBrief, Strategy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +41,97 @@ def append_audit(run_dir: Path, event: dict) -> None:
 
 BASE_DOMAIN = "academy.nebius.com"
 DEFAULT_URL = "https://academy.nebius.com/business"
+
+MAX_LOGO_BYTES = 200 * 1024
+
+
+def _domain_from_url(url: str) -> str:
+    return urlparse(url).netloc.lower().removeprefix("www.")
+
+
+def _pick_logo_url(logos: list) -> str | None:
+    """Prefer a logo entry typed 'icon' (square mark, works at avatar sizes);
+    fall back to whatever logo comes first."""
+    icons = [logo for logo in logos if logo.get("type") == "icon"]
+    if icons:
+        return icons[0].get("url")
+    if logos:
+        return logos[0].get("url")
+    return None
+
+
+def _sniff_image_mime(data: bytes) -> str | None:
+    """Magic-byte sniff — brand.dev logo URLs have been observed serving a
+    mismatched Content-Type header (e.g. a JPEG payload behind a .png URL
+    labeled image/png), and a data: URI's declared mime IS trusted verbatim
+    by browsers (unlike a normal HTTP response, which they sniff), so a
+    wrong label there silently fails to render. Sniffing the actual bytes
+    is the only reliable source of truth."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    stripped = data.lstrip()[:100]
+    if stripped.startswith(b"<?xml") or stripped.startswith(b"<svg"):
+        return "image/svg+xml"
+    return None
+
+
+def _download_logo_data_uri(url: str | None) -> str | None:
+    """Best-effort logo download -> data URI, capped at MAX_LOGO_BYTES. Any
+    failure (network, oversize, bad content) returns None rather than
+    raising — a missing logo must never break a run."""
+    if not url:
+        return None
+    try:
+        r = httpx.get(url, timeout=20, follow_redirects=True)
+        r.raise_for_status()
+        data = r.content
+        if len(data) > MAX_LOGO_BYTES:
+            return None
+        content_type = (_sniff_image_mime(data)
+                        or r.headers.get("content-type", "").split(";")[0].strip()
+                        or mimetypes.guess_type(url)[0]
+                        or "image/png")
+        return f"data:{content_type};base64,{base64.b64encode(data).decode('ascii')}"
+    except Exception:
+        return None
+
+
+def _resolve_run_brand(source_url: str, live: bool, audit) -> dict | None:
+    """Resolve+persist the real advertiser brand (name/colors/logo) for a
+    run's source_url domain via the Context.dev Brand API (fixture-first,
+    same `live` flag as the rest of the run). Returns the run_brand dict, or
+    None when brand data isn't available — this must never raise or block a
+    run; every outcome is recorded on the audit trail."""
+    domain = _domain_from_url(source_url)
+    try:
+        result = contextdev.brand_retrieve(domain, live=live)
+        if not result:
+            audit({"event": "brand_unavailable", "domain": domain})
+            return None
+        brand = result["data"].get("brand", {})
+        colors = brand.get("colors") or []
+        primary = colors[0]["hex"] if colors else None
+        secondary = [c["hex"] for c in colors[1:]]
+        logo_data_uri = _download_logo_data_uri(_pick_logo_url(brand.get("logos") or []))
+        run_brand = {
+            "name": brand.get("title") or domain,
+            "domain": domain,
+            "colors": {"primary": primary, "secondary": secondary},
+            "logo_data_uri": logo_data_uri,
+        }
+        audit({"event": "brand_resolved", "domain": domain, "name": run_brand["name"],
+              "primary": primary, "has_logo": logo_data_uri is not None,
+              "source": result["source"]})
+        return run_brand
+    except Exception as exc:
+        audit({"event": "brand_unavailable", "domain": domain, "warning": str(exc)})
+        return None
 
 
 def _notify(on_stage, stage: str, state: str) -> None:
@@ -175,6 +269,15 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
     timings: dict = {}
 
     try:
+        # 0. Real advertiser brand (name/colors/logo) for this run's own
+        # domain — only when there's a URL to derive a domain from. Never
+        # blocks a run: _resolve_run_brand swallows every failure itself.
+        if source_url:
+            run_brand = _resolve_run_brand(source_url, live, audit)
+            if run_brand:
+                (run_dir / "run_brand.json").write_text(
+                    json.dumps(run_brand, ensure_ascii=False, indent=2), encoding="utf-8")
+
         # 1. Knowledge base
         kb, brand_context = _build_knowledge(target_url, out_of_base, live, short_brief,
                                              input_kind, run_dir, audit, progress, on_stage,

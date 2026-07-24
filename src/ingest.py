@@ -147,6 +147,9 @@ def run(live: bool = False) -> dict:
 def _write_palette() -> None:
     """Copy the color palette out of the brand_retrieve fixture."""
     brand = contextdev.brand_retrieve("academy.nebius.com", live=False)
+    if not brand:
+        print("[ingest] no brand fixture — skipping palette")
+        return
     colors = brand["data"].get("brand", {}).get("colors", [])
     if not colors:
         print("[ingest] no colors in brand fixture — skipping palette")

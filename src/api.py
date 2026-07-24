@@ -261,9 +261,21 @@ def list_runs() -> list[dict]:
     return rows
 
 
+def _load_run_brand(run_id: str) -> dict | None:
+    path = _run_dir(run_id) / "run_brand.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
 @app.get("/api/runs/{run_id}")
 def get_run(run_id: str) -> dict:
-    return _load_run_json(run_id)
+    run = _load_run_json(run_id)
+    run["run_brand"] = _load_run_brand(run_id)
+    return run
 
 
 # ---------- generation ----------

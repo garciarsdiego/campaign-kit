@@ -172,6 +172,23 @@ export interface Run {
   usage: { events: UsageEvent[]; totals: UsageTotals }
   timings: Record<string, number>
   variant_status?: VariantStatusMap
+  // Present on GET /api/runs/{id} only (src/api.py get_run merges it in from
+  // run_brand.json on read — never persisted inside run.json itself). null
+  // when the run had no URL or brand resolution found nothing; absent on
+  // adapters that don't model it yet (treated the same as null).
+  run_brand?: RunBrandInfo | null
+}
+
+// Real advertiser brand for this run's source_url domain (Context.dev Brand
+// API), resolved server-side and persisted next to run.json as
+// run_brand.json — see src/pipeline.py _resolve_run_brand(). null whenever
+// the run had no URL, or brand data simply wasn't available; never blocks a
+// run either way.
+export interface RunBrandInfo {
+  name: string
+  domain: string
+  colors: { primary: string | null; secondary: string[] }
+  logo_data_uri: string | null
 }
 
 export interface RunListItem {

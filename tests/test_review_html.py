@@ -283,3 +283,96 @@ def test_esc_prevents_html_injection():
     out = review_html._esc('<script>alert(1)</script> & "quotes"')
     assert "<script>" not in out
     assert "&lt;script&gt;" in out
+
+
+# ---------- run_brand (Context.dev Brand API) — real brand vs fallback ----------
+
+SAMPLE_RUN_BRAND = {
+    "name": "Globalbot",
+    "domain": "globalbot.com.br",
+    "colors": {"primary": "#fc6505", "secondary": ["#edb47a", "#269eee"]},
+    "logo_data_uri": "data:image/jpeg;base64,AAAA",
+}
+
+
+def test_resolve_run_brand_out_of_base_with_run_brand_uses_real_identity():
+    brand = review_html._resolve_run_brand(
+        "https://globalbot.com.br/", True, SAMPLE_RUN_BRAND)
+    assert brand.name == "Globalbot"
+    assert brand.domain == "globalbot.com.br"
+    assert brand.primary == "#fc6505"
+    assert brand.logo_data_uri == "data:image/jpeg;base64,AAAA"
+    assert brand.is_base is False
+
+
+def test_resolve_run_brand_out_of_base_without_run_brand_falls_back():
+    brand = review_html._resolve_run_brand("https://globalbot.com.br/", True, None)
+    assert brand.name == "Globalbot"  # still derived from the domain
+    assert brand.primary is None
+    assert brand.logo_data_uri is None
+
+
+def test_resolve_run_brand_base_run_ignores_run_brand_even_if_present():
+    # The base Nebius identity must never be swapped out, even if a
+    # run_brand.json happens to exist on disk for that run.
+    brand = review_html._resolve_run_brand(
+        "https://academy.nebius.com/business", False, SAMPLE_RUN_BRAND)
+    assert brand.name == "Nebius Academy"
+    assert brand.is_base is True
+    assert brand.primary is None
+
+
+def test_out_of_base_run_with_run_brand_shows_real_name_color_and_logo(oob_run_dir):
+    run = _run_json(oob_run_dir)
+    assert run["source_url"] == "https://globalbot.com.br/"
+    (oob_run_dir / "run_brand.json").write_text(
+        json.dumps(SAMPLE_RUN_BRAND), encoding="utf-8")
+
+    html_text = review_html.render(oob_run_dir).read_text(encoding="utf-8")
+    assert 'g-brand">Globalbot' in html_text
+    assert 'li-name">Globalbot' in html_text
+    assert "#fc6505" in html_text
+    assert "data:image/jpeg;base64,AAAA" in html_text
+    # The initial-square badge element is no longer rendered once a real
+    # logo exists (the static .badge-initial CSS rule is always present).
+    assert 'class="badge-initial"' not in html_text
+
+
+def test_out_of_base_run_without_run_brand_still_falls_back_to_initial_badge(oob_run_dir):
+    # No run_brand.json alongside run.json (the pre-existing behavior).
+    assert not (oob_run_dir / "run_brand.json").exists()
+    html_text = review_html.render(oob_run_dir).read_text(encoding="utf-8")
+    assert "badge-initial" in html_text
+    assert "#fc6505" not in html_text
+
+
+def test_base_run_ignores_run_brand_json_if_present(clean_run_dir):
+    # Even if a run_brand.json exists for a base (non out-of-base) run, the
+    # base identity/logo must render exactly as before.
+    (clean_run_dir / "run_brand.json").write_text(
+        json.dumps(SAMPLE_RUN_BRAND), encoding="utf-8")
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert 'g-brand">Nebius Academy' in html_text
+    assert "#fc6505" not in html_text
+    assert html_text.count("data:image/png;base64,") == 1
+
+
+# ---------- contrast / shading helpers ----------
+
+@pytest.mark.parametrize("hex_color,expected", [
+    ("#000000", "#ffffff"),   # black background -> white text
+    ("#fc6505", "#0e0a17"),   # Globalbot orange, contrast vs white < 4.5 -> dark text
+    ("#f1e9f0", "#0e0a17"),   # near-white background -> dark text
+])
+def test_contrast_text_color(hex_color, expected):
+    assert review_html._contrast_text_color(hex_color) == expected
+
+
+def test_shade_hex_lightens_and_darkens():
+    assert review_html._shade_hex("#808080", 0.5) != "#808080"
+    lighter = review_html._shade_hex("#808080", 0.5)
+    darker = review_html._shade_hex("#808080", -0.5)
+    # lighter should have a higher luminance than darker
+    l1 = review_html._relative_luminance(review_html._hex_to_rgb(lighter))
+    l2 = review_html._relative_luminance(review_html._hex_to_rgb(darker))
+    assert l1 > l2

@@ -2,6 +2,8 @@
 // a run opened via "Open previous run" and a run just generated render an
 // identical label: "23 Jul 20:02 · academy.nebius.com · out-of-base".
 
+import type { RunBrandInfo } from '../api/types'
+
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -98,11 +100,105 @@ export interface RunBrand {
   /** True only for the Nebius Academy base brand — the one case where the
    * real logo image is the correct advertiser mark. */
   isBase: boolean
+  /** Real brand primary color (Context.dev Brand API, via run.run_brand) —
+   * set only for an out-of-base run that resolved one. Drives the LinkedIn/
+   * email CTA background and the hero/LinkedIn gradient; null falls back to
+   * the app's own Nebius-violet mockup styling. */
+  primary: string | null
+  /** Contrast-safe text color for `primary` (white if that clears WCAG AA
+   * 4.5:1, otherwise a dark near-black) — null whenever primary is null. */
+  ctaText: string | null
+  /** Real brand logo as a data: URI — set only when the Brand API resolved
+   * one for an out-of-base run. Takes priority over the initial-square
+   * avatar in BrandMark. */
+  logoDataUri: string | null
 }
 
-export function resolveRunBrand(sourceUrl: string | null, outOfBase: boolean): RunBrand {
+function hexToRgb(hex: string): [number, number, number] | null {
+  const h = hex.replace('#', '')
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  if (full.length !== 6) return null
+  const n = Number.parseInt(full, 16)
+  if (Number.isNaN(n)) return null
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const chan = (c: number) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b)
+}
+
+/** White text on `bgHex` if that hits WCAG AA (>=4.5:1 contrast), else a
+ * dark, near-page-background text color. Mirrors src/review_html.py
+ * _contrast_text_color() exactly. */
+export function contrastTextColor(bgHex: string): string {
+  const rgb = hexToRgb(bgHex)
+  if (!rgb) return '#ffffff'
+  const l = relativeLuminance(rgb)
+  const whiteContrast = (1 + 0.05) / (l + 0.05)
+  return whiteContrast >= 4.5 ? '#ffffff' : '#0e0a17'
+}
+
+function shadeHex(hex: string, amount: number): string {
+  const rgb = hexToRgb(hex)
+  if (!rgb) return hex
+  let [r, g, b] = rgb
+  if (amount >= 0) {
+    r = Math.round(r + (255 - r) * amount)
+    g = Math.round(g + (255 - g) * amount)
+    b = Math.round(b + (255 - b) * amount)
+  } else {
+    const f = 1 + amount
+    r = Math.round(r * f)
+    g = Math.round(g * f)
+    b = Math.round(b * f)
+  }
+  const clamp = (v: number) => Math.max(0, Math.min(255, v))
+  return `#${[r, g, b].map((v) => clamp(v).toString(16).padStart(2, '0')).join('')}`
+}
+
+/** A subtle diagonal gradient built around one brand primary color — used
+ * for the LinkedIn feed-card hero band and the LP hero panel background
+ * when a real brand color is available. Mirrors src/review_html.py
+ * _brand_gradient_style(). */
+export function brandGradient(primary: string): string {
+  return `linear-gradient(135deg, ${shadeHex(primary, -0.35)}, ${primary}, ${shadeHex(primary, 0.35)})`
+}
+
+export function resolveRunBrand(
+  sourceUrl: string | null,
+  outOfBase: boolean,
+  runBrand?: RunBrandInfo | null,
+): RunBrand {
   if (!outOfBase) {
-    return { name: BASE_BRAND_NAME, domain: BASE_DOMAIN, email: BASE_EMAIL, initial: 'N', isBase: true }
+    return {
+      name: BASE_BRAND_NAME,
+      domain: BASE_DOMAIN,
+      email: BASE_EMAIL,
+      initial: 'N',
+      isBase: true,
+      primary: null,
+      ctaText: null,
+      logoDataUri: null,
+    }
+  }
+  if (runBrand) {
+    const domain = runBrand.domain || (sourceUrl ? extractDomain(sourceUrl) : FALLBACK_OOB_DOMAIN)
+    const name = runBrand.name || brandNameFromDomain(domain)
+    const primary = runBrand.colors?.primary ?? null
+    return {
+      name,
+      domain,
+      email: `contato@${domain}`,
+      initial: (name[0] || domain[0] || '?').toUpperCase(),
+      isBase: false,
+      primary,
+      ctaText: primary ? contrastTextColor(primary) : null,
+      logoDataUri: runBrand.logo_data_uri ?? null,
+    }
   }
   if (sourceUrl) {
     const domain = extractDomain(sourceUrl)
@@ -113,6 +209,9 @@ export function resolveRunBrand(sourceUrl: string | null, outOfBase: boolean): R
       email: `contato@${domain}`,
       initial: (name[0] || domain[0] || '?').toUpperCase(),
       isBase: false,
+      primary: null,
+      ctaText: null,
+      logoDataUri: null,
     }
   }
   return {
@@ -121,6 +220,9 @@ export function resolveRunBrand(sourceUrl: string | null, outOfBase: boolean): R
     email: `contato@${FALLBACK_OOB_DOMAIN}`,
     initial: 'Y',
     isBase: false,
+    primary: null,
+    ctaText: null,
+    logoDataUri: null,
   }
 }
 

@@ -87,15 +87,37 @@ def parse_document(data: bytes, extension: str) -> str:
     return markdown
 
 
-def brand_retrieve(domain: str, live: bool = False) -> dict:
-    """Brand kit for a domain. Returns {"data": dict, "source": str}."""
-    fixture = FIXTURES / "brand_retrieve.json"
+# academy.nebius.com keeps using the original, human-named fixture (predates
+# the per-domain cache below) so existing Nebius runs/tests never need a
+# rename or a second copy of the same payload.
+_BASE_BRAND_DOMAIN = "academy.nebius.com"
+_BASE_BRAND_FIXTURE = "brand_retrieve"
+
+
+def _brand_fixture_name(domain: str) -> str:
+    if domain == _BASE_BRAND_DOMAIN:
+        return _BASE_BRAND_FIXTURE
+    slug = re.sub(r"[^a-z0-9]+", "_", domain.lower()).strip("_")
+    return f"brand_{slug}"
+
+
+def brand_retrieve(domain: str, live: bool = False) -> dict | None:
+    """Brand kit for a domain, fixture-first and cached per-domain (kb/fixtures/
+    brand_<sanitized-domain>.json; academy.nebius.com keeps the original
+    brand_retrieve.json name). Returns {"data": dict, "source": str} on
+    success. Never raises: with no fixture and live=False, or a live call that
+    fails with no fixture to fall back on, returns None — brand resolution is
+    always best-effort and must never break a run."""
+    fixture = FIXTURES / f"{_brand_fixture_name(domain)}.json"
 
     if not live:
         if not fixture.exists():
-            raise FileNotFoundError("No brand fixture — run with --live once")
-        return {"data": json.loads(fixture.read_text(encoding="utf-8")),
-                "source": "fixture"}
+            return None
+        try:
+            return {"data": json.loads(fixture.read_text(encoding="utf-8")),
+                    "source": "fixture"}
+        except (OSError, json.JSONDecodeError):
+            return None
 
     try:
         r = httpx.post(f"{BASE_URL}/brand/retrieve", json={"domain": domain},
@@ -107,8 +129,11 @@ def brand_retrieve(domain: str, live: bool = False) -> dict:
         return {"data": data, "source": "live"}
     except Exception as exc:
         if fixture.exists():
-            return {
-                "data": json.loads(fixture.read_text(encoding="utf-8")),
-                "source": f"stale fixture used (live call failed: {exc})",
-            }
-        raise
+            try:
+                return {
+                    "data": json.loads(fixture.read_text(encoding="utf-8")),
+                    "source": f"stale fixture used (live call failed: {exc})",
+                }
+            except (OSError, json.JSONDecodeError):
+                return None
+        return None

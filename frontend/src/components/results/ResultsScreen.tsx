@@ -61,7 +61,7 @@ export function ResultsScreen({ run, onRunUpdate, onNewCampaign }: ResultsScreen
     return () => window.clearTimeout(t)
   }, [banner])
 
-  const brand = resolveRunBrand(run.source_url, run.out_of_base)
+  const brand = resolveRunBrand(run.source_url, run.out_of_base, run.run_brand)
   const domain = run.out_of_base ? brand.domain : run.source_url ? extractDomain(run.source_url) : 'academy.nebius.com'
   const missingAssets = unapprovedAssets(run)
   const changeCount = ASSET_ORDER.reduce(

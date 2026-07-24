@@ -38,7 +38,10 @@ export function EmailMockup({ content, brand }: { content: NurtureEmailContent; 
       <div className="flex flex-col gap-3 px-4 py-4 text-sm leading-relaxed text-text-muted">
         {renderParagraphs(content.body_markdown)}
         <div className="pt-1">
-          <span className="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-text">
+          <span
+            className={brand.primary ? 'inline-flex rounded-md px-4 py-2 text-sm font-medium' : 'inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-text'}
+            style={brand.primary ? { background: brand.primary, color: brand.ctaText ?? undefined } : undefined}
+          >
             {content.cta_label}
           </span>
         </div>

@@ -224,7 +224,7 @@ function AssetVariants({
           onChange={(next) => onDraftChange(String(i), next)}
           forceShowComment={forceShowComment}
         >
-          <HeroMockup option={option} />
+          <HeroMockup option={option} brand={brand} />
         </VariantReviewControl>
       ))}
     </div>
