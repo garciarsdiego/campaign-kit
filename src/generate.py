@@ -89,7 +89,10 @@ def _generation_payload(asset_type: str, brief: dict, strategy: dict,
 
 def generate_asset(asset_type: str, brief: dict, strategy: dict,
                    audit=None, overrides: dict | None = None) -> tuple[AssetRecord, list[dict]]:
-    """Generate one asset, validate it, regenerate on errors (bounded).
+    """Generate one asset, validate it, regenerate on any issue — error OR
+    warn (bounded). Policy: 'ready_for_review' requires ZERO errors AND ZERO
+    warns; anything left after max_regenerations_per_asset attempts escalates
+    to 'needs_human_edit' with the remaining issues attached.
 
     Returns the AssetRecord plus a list of usage events for the run log.
     `audit` is an optional callable(dict) appending to audit.jsonl.
@@ -116,11 +119,13 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
     versions = [AssetVersion(version=1, author="agent", timestamp=_now(), content=content)]
 
     regen_count = 0
-    while errors and regen_count < max_regens:
+    while issues and regen_count < max_regens:
         regen_count += 1
         regen_payload = {
             "original_asset": content,
-            "validator_violations": [i.model_dump() for i in errors],
+            # Both errors and warns go in as violations — the zero-warns
+            # policy regenerates on either, so both must be visible context.
+            "validator_violations": [i.model_dump() for i in issues],
             "generation_context": payload,
         }
         content, usage = _call(events, "regenerate", asset_type,
@@ -130,9 +135,10 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
         versions.append(AssetVersion(version=len(versions) + 1, author="agent-regenerate",
                                      timestamp=_now(), content=content))
         audit({"event": "regenerated", "asset": asset_type, "attempt": regen_count,
-               "remaining_errors": len(errors), "usage": usage})
+               "remaining_errors": len(errors), "remaining_warns": len(issues) - len(errors),
+               "usage": usage})
 
-    status = "needs_human_edit" if errors else "ready_for_review"
+    status = "needs_human_edit" if issues else "ready_for_review"
     record = AssetRecord(id=asset_type, type=asset_type, content=content,
                          status=status, issues=issues, versions=versions)
     return record, events
@@ -142,7 +148,11 @@ def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,
                              strategy: dict, audit=None,
                              overrides: dict | None = None) -> tuple[AssetRecord, list[dict]]:
     """Human 'request changes': same mechanics, feedback instead of violations.
-    Increments the version and preserves the full history."""
+    Increments the version and preserves the full history. Same zero-warns
+    policy as generate_asset: 'ready_for_review' only with zero errors AND
+    zero warns left; otherwise 'needs_human_edit' with the issues attached.
+    Caller (api.py review handler) resets that asset's variant_status — old
+    approve/disapprove labels never survive a content swap."""
     overrides = overrides or {}
     record = AssetRecord.model_validate(record_dict)
     _, schema, _ = ASSET_TYPES[record.type]
@@ -167,9 +177,10 @@ def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,
                                         content=content))
     record.content = content
     record.issues = issues
-    record.status = "needs_human_edit" if errors else "ready_for_review"
+    record.status = "needs_human_edit" if issues else "ready_for_review"
     audit({"event": "regenerated", "asset": record.type, "trigger": "human_feedback",
-           "feedback": feedback_text, "remaining_errors": len(errors), "usage": usage})
+           "feedback": feedback_text, "remaining_errors": len(errors),
+           "remaining_warns": len(issues) - len(errors), "usage": usage})
     return record, events
 
 

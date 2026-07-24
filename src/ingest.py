@@ -61,27 +61,58 @@ Rules:
 """
 
 
-def build_adhoc_kb(url: str, live: bool = False) -> dict:
-    """Out-of-base mode: KB from a single provided URL. Every claim is marked
-    assumption=true because only that one page backs it."""
+def scrape_for_kb(url: str, live: bool = False) -> dict:
+    """The 'reading_page' step, isolated so callers can bracket it with its
+    own on_stage boundary. Raises a human-actionable RuntimeError (not the
+    raw FileNotFoundError) when the page has no cached fixture and live
+    extraction is off — this is the exact failure behind "coloquei um site e
+    não puxou nada": a non-base URL, live=false, no fixture."""
     try:
-        page = contextdev.scrape_markdown(url, live=live)
+        return contextdev.scrape_markdown(url, live=live)
     except FileNotFoundError:
         raise RuntimeError(
-            f"Out-of-base mode needs a live scrape for {url}. Enable live mode "
-            "(--live or the app toggle) — there is no cached fixture for this URL."
+            f"This page isn't cached yet ({url}). Turn on Live extraction to fetch it "
+            "(the --live flag from the CLI, or the Live extraction toggle in the app)."
         ) from None
-    print(f"[ingest] {url} <- {page['source']}")
 
-    payload = {"pages": [{"url": url, "markdown": page["markdown"]}]}
+
+def _run_adhoc_kb_build(payload: dict, source_label: str, source_url: str | None) -> dict:
+    """The 'building_knowledge' step: kb_build over already-gathered text.
+    Shared by the URL-scrape path and the brief/attachment-text path — same
+    mechanics, different source of text, every claim marked assumption=true."""
     result = llm.call_stage("kb_build", ADHOC_KB_PROMPT, payload, CompanyKB)
     kb = result["data"]
     for claim in kb["claims"]:
         claim["assumption"] = True
-        claim["source"] = "provided page only"
+        claim["source"] = source_label
     kb["out_of_base"] = True
-    kb["source_url"] = url
+    kb["source_url"] = source_url
     return kb
+
+
+def build_adhoc_kb_from_markdown(url: str, markdown: str) -> dict:
+    """Out-of-base mode: KB from one already-scraped page. Every claim is
+    marked assumption=true because only that one page backs it."""
+    return _run_adhoc_kb_build({"pages": [{"url": url, "markdown": markdown}]},
+                               "provided page only", url)
+
+
+def build_adhoc_kb_from_text(text: str) -> dict:
+    """No-URL out-of-base mode: KB built directly from operator-provided text
+    (brief and/or attachment) — no scrape happens at all. Every claim is
+    marked assumption=true, source "provided brief only"."""
+    return _run_adhoc_kb_build({"pages": [{"url": None, "markdown": text}]},
+                               "provided brief only", None)
+
+
+def build_adhoc_kb(url: str, live: bool = False) -> dict:
+    """Back-compat single-call helper (CLI / agent-pack callers): scrape then
+    build, combined. The pipeline itself calls scrape_for_kb() and
+    build_adhoc_kb_from_markdown() separately so it can emit distinct
+    reading_page / building_knowledge stage events in between."""
+    page = scrape_for_kb(url, live=live)
+    print(f"[ingest] {url} <- {page['source']}")
+    return build_adhoc_kb_from_markdown(url, page["markdown"])
 
 
 def run(live: bool = False) -> dict:
