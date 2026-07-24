@@ -1,0 +1,193 @@
+{
+ "status": "ok",
+ "brand": {
+  "domain": "rdstation.com",
+  "title": "RD Station",
+  "description": "RD Station is a Brazilian SaaS company that delivers an integrated platform for digital marketing, sales CRM, and customer service automation. Its Marketing suite lets businesses create email campaigns, landing pages, WhatsApp mass messaging, and AI‑driven journey automation. The CRM solution organizes sales funnels, automates tasks, and provides real‑time analytics, while the Conversas module offers AI‑powered chatbots and WhatsApp agents for fast, personalized support. All tools are designed to work together, enabling seamless lead nurturing, conversion tracking, and team performance management. RD Station also offers free trials, demos, and a marketplace of integrations, helping companies of all sizes streamline their marketing, sales, and service processes in one unified ecosystem.",
+  "slogan": "Automatize e gerencie seu Marketing Digital",
+  "colors": [
+   {
+    "hex": "#042434",
+    "name": "Midnight Dreams"
+   },
+   {
+    "hex": "#357c8c",
+    "name": "Calypso Blue"
+   },
+   {
+    "hex": "#7bebfa",
+    "name": "Dead Sea"
+   }
+  ],
+  "logos": [
+   {
+    "url": "https://media.brand.dev/1e81cc9b-ccbf-40ec-abf5-03ef161bdb67.svg",
+    "mode": "light",
+    "colors": [
+     {
+      "hex": "#042434",
+      "name": "Midnight Dreams"
+     }
+    ],
+    "resolution": {
+     "width": 1340,
+     "height": 300,
+     "aspect_ratio": 4.47
+    },
+    "type": "logo"
+   },
+   {
+    "url": "https://media.brand.dev/3cdf4a20-c42b-471d-b646-ecc9701e6989.png",
+    "mode": "dark",
+    "colors": [
+     {
+      "hex": "#357c8c",
+      "name": "Calypso Blue"
+     },
+     {
+      "hex": "#052535",
+      "name": "Daintree"
+     },
+     {
+      "hex": "#7bebfa",
+      "name": "Dead Sea"
+     }
+    ],
+    "resolution": {
+     "width": 256,
+     "height": 256,
+     "aspect_ratio": 1
+    },
+    "type": "icon"
+   }
+  ],
+  "backdrops": [
+   {
+    "url": "https://media.brand.dev/9d3ea543-81eb-482e-b437-b0fe1160f0d5.jpg",
+    "colors": [
+     {
+      "hex": "#06d8f8",
+      "name": "Neon Blue"
+     },
+     {
+      "hex": "#042c44",
+      "name": "Nordic Noir"
+     },
+     {
+      "hex": "#eaf0f1",
+      "name": "Frosted Glass"
+     }
+    ],
+    "resolution": {
+     "width": 1000,
+     "height": 169,
+     "aspect_ratio": 5.92
+    }
+   },
+   {
+    "url": "https://media.brand.dev/57ddb008-5667-4afd-9416-75e659459d28.png",
+    "colors": [
+     {
+      "hex": "#051a2b",
+      "name": "Trapped Darkness"
+     },
+     {
+      "hex": "#7594a3",
+      "name": "Ebb Tide"
+     },
+     {
+      "hex": "#cbd1d5",
+      "name": "Salina Springs"
+     }
+    ],
+    "resolution": {
+     "width": 1000,
+     "height": 525,
+     "aspect_ratio": 1.9
+    }
+   },
+   {
+    "url": "https://media.brand.dev/b4b1542a-3fb8-4f14-ac66-7b642acd286e.png",
+    "colors": [
+     {
+      "hex": "#04dadb",
+      "name": "Aztec Turquoise"
+     },
+     {
+      "hex": "#061c1c",
+      "name": "Black Stallion"
+     },
+     {
+      "hex": "#c2dcdd",
+      "name": "Cold Air Turquoise"
+     }
+    ],
+    "resolution": {
+     "width": 1000,
+     "height": 525,
+     "aspect_ratio": 1.9
+    }
+   }
+  ],
+  "address": {
+   "street": "Rodovia Virgílio Várzea",
+   "city": "Florianópolis",
+   "country": "Brazil",
+   "country_code": "BR",
+   "state_province": "Santa Catarina",
+   "state_code": "SC",
+   "postal_code": "88032-001"
+  },
+  "socials": [
+   {
+    "type": "x",
+    "url": "https://x.com/rd_station"
+   },
+   {
+    "type": "instagram",
+    "url": "https://instagram.com/rdstation"
+   },
+   {
+    "type": "linkedin",
+    "url": "https://linkedin.com/company/rd-station"
+   },
+   {
+    "type": "facebook",
+    "url": "https://facebook.com/resultadosdigitais"
+   },
+   {
+    "type": "youtube",
+    "url": "https://youtube.com/channel/UC5lPKvmw6-DFya_qreisENQ"
+   }
+  ],
+  "email": null,
+  "phone": null,
+  "is_nsfw": false,
+  "industries": {
+   "eic": [
+    {
+     "industry": "Technology",
+     "subindustry": "Software (B2B)"
+    },
+    {
+     "industry": "Technology",
+     "subindustry": "Data Infrastructure & Analytics"
+    }
+   ]
+  },
+  "links": {
+   "blog": "https://www.rdstation.com/blog/",
+   "careers": "https://www.rdstation.com/trabalhe-conosco/",
+   "privacy": "https://www.rdstation.com/legal-e-privacidade/",
+   "terms": null,
+   "contact": "https://www.rdstation.com/contato/",
+   "pricing": "https://www.rdstation.com/planos/marketing/"
+  },
+  "primary_language": "portuguese"
+ },
+ "code": 200,
+ "key_metadata": {
+  "credits_consumed": 10,
+  "credits_remaining": 15990
+ }
+}

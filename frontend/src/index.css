@@ -54,6 +54,10 @@
   --color-success: oklch(81.2% 0.125 152.4); /* #7fd99a */
   --color-warning: oklch(83.1% 0.131 83.9); /* #f0c05a */
   --color-danger: oklch(74.5% 0.127 25.8); /* #f28b82 */
+  /* LLM quality-critic notes (level='critic', rule='critic_review') — a
+     distinct orchid/magenta, deliberately apart from --color-primary's
+     violet so a critic finding never reads as "just another warn". */
+  --color-critic: oklch(74% 0.14 322); /* ~#d488d9 */
 
   --color-border: oklch(95.3% 0.011 297.6 / 10%);
   --color-border-strong: oklch(95.3% 0.011 297.6 / 18%);

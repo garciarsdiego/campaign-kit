@@ -3,6 +3,7 @@ import type { AssetRecord } from '../../api'
 import { Chip } from '../common/Chip'
 import { computeCountChips } from '../../lib/limits'
 import { renderAssetMarkdown } from '../../lib/exportKit'
+import { ISSUE_LEVEL_CLASS } from './AssetSection'
 
 const LEVEL_TONE = { ok: 'neutral', warn: 'warning', error: 'danger' } as const
 
@@ -10,7 +11,8 @@ export function DetailsExpander({ record }: { record: AssetRecord }) {
   const [open, setOpen] = useState(false)
   const chips = computeCountChips(record)
   const errorCount = record.issues.filter((i) => i.level === 'error').length
-  const warnCount = record.issues.length - errorCount
+  const criticCount = record.issues.filter((i) => i.level === 'critic').length
+  const warnCount = record.issues.length - errorCount - criticCount
 
   return (
     <div className="rounded-lg border border-border">
@@ -23,7 +25,10 @@ export function DetailsExpander({ record }: { record: AssetRecord }) {
         <span className="flex items-center gap-2">
           {errorCount > 0 && <Chip tone="danger">{errorCount} error{errorCount === 1 ? '' : 's'}</Chip>}
           {warnCount > 0 && <Chip tone="warning">{warnCount} warn{warnCount === 1 ? '' : 's'}</Chip>}
-          {errorCount === 0 && warnCount === 0 && <Chip tone="success">clean</Chip>}
+          {criticCount > 0 && (
+            <Chip tone="critic">{criticCount} critic note{criticCount === 1 ? '' : 's'}</Chip>
+          )}
+          {errorCount === 0 && warnCount === 0 && criticCount === 0 && <Chip tone="success">clean</Chip>}
           <ChevronIcon open={open} />
         </span>
       </button>
@@ -34,9 +39,7 @@ export function DetailsExpander({ record }: { record: AssetRecord }) {
             <div className="mb-3 flex flex-col gap-1.5">
               {record.issues.map((issue, i) => (
                 <p key={i} className="text-xs text-text-muted">
-                  <span className={issue.level === 'error' ? 'font-medium text-danger' : 'font-medium text-warning'}>
-                    [{issue.level}]
-                  </span>{' '}
+                  <span className={ISSUE_LEVEL_CLASS[issue.level]}>[{issue.level}]</span>{' '}
                   {issue.rule} <span className="text-text-faint">@ {issue.location}</span> — {issue.message}
                 </p>
               ))}

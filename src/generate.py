@@ -8,8 +8,9 @@ from pathlib import Path
 import yaml
 
 from . import llm, validate
-from .schemas import (AssetRecord, AssetVersion, FeedbackEntry, GoogleRSASet,
-                      LinkedInSet, LPHero, NurtureEmail)
+from .schemas import (AssetRecord, AssetVersion, CriticVerdict, FeedbackEntry,
+                      GoogleRSASet, LinkedInSet, LPHero, NurtureEmail,
+                      ValidationIssue)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,6 +70,25 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def critic_stage_key(asset_type: str) -> str:
+    """The on_stage() key for one asset's LLM critic review phase, e.g.
+    'critic_google_rsa'. Must stay in sync with src/pipeline.py's own
+    critic_stage_key() (same f"critic_{asset_type}" format) — duplicated
+    rather than imported to avoid a pipeline<->generate circular import."""
+    return f"critic_{asset_type}"
+
+
+def _notify(on_stage, stage: str, state: str) -> None:
+    """Best-effort UI hook, same contract as pipeline._notify — a callback
+    failure must never break a run."""
+    if on_stage is None:
+        return
+    try:
+        on_stage(stage, state)
+    except Exception:
+        pass
+
+
 def _read_prompt(filename: str) -> str:
     return (ROOT / "prompts" / filename).read_text(encoding="utf-8")
 
@@ -100,15 +120,30 @@ def _generation_payload(asset_type: str, brief: dict, strategy: dict,
 
 
 def generate_asset(asset_type: str, brief: dict, strategy: dict,
-                   audit=None, overrides: dict | None = None) -> tuple[AssetRecord, list[dict]]:
+                   audit=None, overrides: dict | None = None,
+                   on_stage=None) -> tuple[AssetRecord, list[dict]]:
     """Generate one asset, validate it, regenerate on any issue — error OR
     warn (bounded). Policy: 'ready_for_review' requires ZERO errors AND ZERO
     warns; anything left after max_regenerations_per_asset attempts escalates
     to 'needs_human_edit' with the remaining issues attached.
 
+    Only once the deterministic validator has left the asset genuinely clean
+    (zero issues) does the LLM quality critic run (config/models.yml stage
+    'critic', prompts/critic.md) — code always judges first. 'pass' keeps
+    the asset 'ready_for_review'; 'revise' gets exactly one regeneration
+    attempt using the critic's notes as context (limits.critic_fix_attempts),
+    then a fresh deterministic re-validation and re-critique. Still 'revise'
+    after that (or any deterministic issue reappearing from the fix) escalates
+    to 'needs_human_edit', with the critic's notes attached as issues with
+    level='critic', rule='critic_review'.
+
     Returns the AssetRecord plus a list of usage events for the run log.
     `audit` is an optional callable(dict) appending to audit.jsonl.
     `overrides` comes from build_overrides() on out-of-base runs.
+    `on_stage` is an optional callable(stage, state) fired around the critic
+    phase as critic_stage_key(asset_type) — 'start'/'done' when the critic
+    actually runs, 'done' only (never 'start') when it's skipped because
+    deterministic issues remain, so a progress UI still reaches n-of-4.
     """
     overrides = overrides or {}
     prompt_file, schema, _ = ASSET_TYPES[asset_type]
@@ -153,7 +188,101 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
     status = "needs_human_edit" if issues else "ready_for_review"
     record = AssetRecord(id=asset_type, type=asset_type, content=content,
                          status=status, issues=issues, versions=versions)
+
+    critic_key = critic_stage_key(asset_type)
+    if issues:
+        # The critic NEVER runs over an asset that still carries a
+        # deterministic issue — code judges first, always. Still notify
+        # 'done' so a per-asset progress UI reaches n-of-4 either way.
+        _notify(on_stage, critic_key, "done")
+        return record, events
+
+    _notify(on_stage, critic_key, "start")
+    record = _critic_review(record, asset_type, payload, claims, addendum, schema, events, audit)
+    _notify(on_stage, critic_key, "done")
     return record, events
+
+
+def _critic_payload(asset_type: str, generation_payload: dict, content: dict) -> dict:
+    return {
+        "asset_type": asset_type,
+        "brief": generation_payload["brief"],
+        "strategy": generation_payload["strategy"],
+        "voice": generation_payload["brand_voice"],
+        "asset": content,
+    }
+
+
+def _call_critic(events: list, asset_type: str, payload: dict) -> tuple[dict, dict]:
+    start = time.monotonic()
+    result = llm.call_stage("critic", _read_prompt("critic.md"), payload, CriticVerdict)
+    duration = round(time.monotonic() - start, 1)
+    events.append({"stage": "critic", "asset": asset_type, "model": result["model"],
+                   "usage": result["usage"], "duration_s": duration})
+    return result["data"], result["usage"]
+
+
+def _critic_notes_to_issues(notes: list[dict]) -> list[ValidationIssue]:
+    issues = []
+    for note in notes:
+        variant_index = note.get("variant_index")
+        location = "asset" if variant_index is None else f"variant {variant_index}"
+        issues.append(ValidationIssue(level="critic", rule="critic_review", location=location,
+                                      message=f"{note['issue']} — {note['fix_direction']}"))
+    return issues
+
+
+def _critic_review(record: AssetRecord, asset_type: str, payload: dict, claims,
+                   addendum: str, schema, events: list, audit) -> AssetRecord:
+    """Runs only once `record` is already clean of deterministic issues (see
+    generate_asset). Mutates and returns `record`."""
+    max_fix_attempts = _config()["limits"]["critic_fix_attempts"]
+    verdict, _usage = _call_critic(events, asset_type,
+                                   _critic_payload(asset_type, payload, record.content))
+
+    attempt = 0
+    while verdict["verdict"] == "revise" and attempt < max_fix_attempts:
+        attempt += 1
+        audit({"event": "critic_revise", "asset": asset_type, "attempt": attempt,
+              "notes": len(verdict["notes"])})
+        fix_payload = {
+            "original_asset": record.content,
+            "critic_notes": verdict["notes"],
+            "generation_context": payload,
+        }
+        content, _usage = _call(events, "regenerate", asset_type,
+                                _read_prompt("regenerate.md") + addendum, fix_payload, schema)
+        record.content = content
+        record.versions.append(AssetVersion(version=len(record.versions) + 1,
+                                            author="agent-regenerate", timestamp=_now(),
+                                            content=content))
+
+        det_issues = validate.validate_asset(asset_type, content, claims)
+        if det_issues:
+            # A critic-triggered fix that reintroduces a deterministic
+            # violation escalates on THAT — code judges first, always, so
+            # the critic never gets to re-review copy the validator would
+            # already reject.
+            record.status = "needs_human_edit"
+            record.issues = det_issues
+            audit({"event": "critic_escalated", "asset": asset_type,
+                  "reason": "deterministic_issue_after_fix"})
+            return record
+
+        verdict, _usage = _call_critic(events, asset_type,
+                                       _critic_payload(asset_type, payload, record.content))
+
+    if verdict["verdict"] == "pass":
+        audit({"event": "critic_pass", "asset": asset_type, "attempt": attempt})
+        record.status = "ready_for_review"
+        record.issues = []
+        return record
+
+    record.status = "needs_human_edit"
+    record.issues = _critic_notes_to_issues(verdict["notes"])
+    audit({"event": "critic_escalated", "asset": asset_type,
+          "notes": len(verdict["notes"])})
+    return record
 
 
 def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,

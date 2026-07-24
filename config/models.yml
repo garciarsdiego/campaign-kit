@@ -28,7 +28,12 @@ stages:
     model: gpt-5.6-sol
     reasoning_effort: low
     temperature: 0.7
+  critic:          # LLM quality review before anything is shown to the operator
+    model: gpt-5.6-sol
+    reasoning_effort: medium
+    temperature: 0.2
 
 limits:
   max_regenerations_per_asset: 2   # then escalate to needs_human_edit
+  critic_fix_attempts: 1           # one revise cycle from critic notes, then escalate
   request_timeout_seconds: 120

@@ -30,6 +30,16 @@ const STATUS_TONE = {
   approved: 'success',
 } as const
 
+// Shared with DetailsExpander.tsx: 'critic' (level='critic', rule=
+// 'critic_review' — the LLM quality gate's notes) gets its own color, kept
+// visually distinct from a validator 'error'/'warn' so the operator never
+// mistakes a critic's stylistic call for a hard rule violation.
+export const ISSUE_LEVEL_CLASS: Record<'error' | 'warn' | 'critic', string> = {
+  error: 'font-medium text-danger',
+  warn: 'font-medium text-warning',
+  critic: 'font-medium text-critic',
+}
+
 interface AssetSectionProps {
   record: AssetRecord
   domain: string
@@ -58,7 +68,8 @@ export function AssetSection({
   const [editMode, setEditMode] = useState(false)
   const needsEdit = record.status === 'needs_human_edit'
   const errorCount = record.issues.filter((i) => i.level === 'error').length
-  const warnCount = record.issues.length - errorCount
+  const criticCount = record.issues.filter((i) => i.level === 'critic').length
+  const warnCount = record.issues.length - errorCount - criticCount
 
   return (
     <section className="flex flex-col gap-4">
@@ -93,13 +104,12 @@ export function AssetSection({
               <p className="text-sm font-medium text-warning">
                 Needs human edit — {errorCount} error{errorCount === 1 ? '' : 's'}
                 {warnCount > 0 ? `, ${warnCount} warn${warnCount === 1 ? '' : 's'}` : ''}
+                {criticCount > 0 ? `, ${criticCount} critic note${criticCount === 1 ? '' : 's'}` : ''}
               </p>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {record.issues.map((issue, i) => (
                   <li key={i} className="text-xs leading-relaxed text-text-muted">
-                    <span className={issue.level === 'error' ? 'font-medium text-danger' : 'font-medium text-warning'}>
-                      [{issue.level}]
-                    </span>{' '}
+                    <span className={ISSUE_LEVEL_CLASS[issue.level]}>[{issue.level}]</span>{' '}
                     {issue.rule} <span className="text-text-faint">@ {issue.location}</span> — {issue.message}
                   </li>
                 ))}

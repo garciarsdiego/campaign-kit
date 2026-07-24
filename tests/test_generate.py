@@ -41,15 +41,27 @@ def _linkedin_set(intro_text: str) -> dict:
 
 class _FakeCallStage:
     """Returns canned {"data", "usage", "model"} results in call order,
-    repeating the last one if more calls happen than entries provided."""
+    repeating the last one if more calls happen than entries provided.
+
+    'critic' calls are handled out of band with a fixed 'pass' verdict —
+    this file only exercises the deterministic generate/validate/regenerate
+    loop; the critic stage's own pass/revise/escalate behavior is covered by
+    tests/test_critic.py."""
 
     def __init__(self, contents: list[dict]):
         self.contents = contents
         self.calls: list[str] = []
+        self._content_calls = 0
 
     def __call__(self, stage_name, prompt_text, input_payload, schema_model):
         self.calls.append(stage_name)
-        index = min(len(self.calls) - 1, len(self.contents) - 1)
+        if stage_name == "critic":
+            data = schema_model.model_validate(
+                {"asset_type": "linkedin", "verdict": "pass", "notes": []}).model_dump()
+            return {"data": data, "usage": {"input_tokens": 10, "output_tokens": 10,
+                                            "total_tokens": 20}, "model": "fake-model"}
+        index = min(self._content_calls, len(self.contents) - 1)
+        self._content_calls += 1
         data = schema_model.model_validate(self.contents[index]).model_dump()
         return {"data": data, "usage": {"input_tokens": 10, "output_tokens": 10,
                                         "total_tokens": 20}, "model": "fake-model"}
@@ -64,7 +76,8 @@ def test_clean_asset_is_ready_for_review_with_no_regeneration(monkeypatch):
     assert record.status == "ready_for_review"
     assert record.issues == []
     assert len(record.versions) == 1
-    assert fake.calls == ["generate"]  # no regeneration attempted
+    # no regeneration attempted; the clean asset still goes through the critic
+    assert fake.calls == ["generate", "critic"]
 
 
 def test_warn_only_asset_regenerates_and_resolves_to_ready_for_review(monkeypatch):
@@ -74,7 +87,7 @@ def test_warn_only_asset_regenerates_and_resolves_to_ready_for_review(monkeypatc
 
     record, _events = generate.generate_asset("linkedin", brief={}, strategy={})
 
-    assert fake.calls == ["generate", "regenerate"]
+    assert fake.calls == ["generate", "regenerate", "critic"]
     assert record.status == "ready_for_review"
     assert record.issues == []
     assert len(record.versions) == 2

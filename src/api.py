@@ -54,11 +54,15 @@ _progress_lock = threading.Lock()
 # 'knowledge' stage as two SEPARATE events — when there is no URL at all
 # (brief/attachment-only input), reading_page never fires, so its weight
 # folds into building_knowledge and the checklist omits that row entirely.
+# ASSETS_WEIGHT + CRITIC_WEIGHT together keep the same 0.48 budget the single
+# assets block used to own — the new LLM critic stage (config/models.yml
+# stage 'critic') carves out its own slice rather than growing the total.
 STAGE_WEIGHTS_WITH_URL = {"reading_page": 0.04, "building_knowledge": 0.06,
                           "brief": 0.16, "strategy": 0.16, "validation": 0.03, "save": 0.07}
 STAGE_WEIGHTS_NO_URL = {"building_knowledge": 0.10, "brief": 0.16, "strategy": 0.16,
                         "validation": 0.03, "save": 0.07}
-ASSETS_WEIGHT = 0.48
+ASSETS_WEIGHT = 0.40
+CRITIC_WEIGHT = 0.08
 
 
 def _fraction(stage_state: dict, expects_reading_page: bool) -> float:
@@ -71,12 +75,18 @@ def _fraction(stage_state: dict, expects_reading_page: bool) -> float:
         elif state == "start":
             total += weight / 2
     per_asset = ASSETS_WEIGHT / len(pipeline.ASSET_ORDER)
+    per_critic = CRITIC_WEIGHT / len(pipeline.ASSET_ORDER)
     for asset_type in pipeline.ASSET_ORDER:
         state = stage_state.get(pipeline.asset_stage_key(asset_type))
         if state == "done":
             total += per_asset
         elif state == "start":
             total += per_asset / 2
+        critic_state = stage_state.get(pipeline.critic_stage_key(asset_type))
+        if critic_state == "done":
+            total += per_critic
+        elif critic_state == "start":
+            total += per_critic / 2
     return min(total, 1.0)
 
 
@@ -114,6 +124,19 @@ def _stage_list(stage_state: dict, expects_reading_page: bool) -> list[dict]:
         assets_state = "pending"
     stages.append({"key": "assets", "label": f"Writing assets ({done} of {total})",
                    "state": assets_state})
+
+    critic_keys = [pipeline.critic_stage_key(a) for a in pipeline.ASSET_ORDER]
+    critic_done = sum(1 for k in critic_keys if stage_state.get(k) == "done")
+    critic_started = any(k in stage_state for k in critic_keys)
+    if total and critic_done == total:
+        critic_state = "done"
+    elif critic_started:
+        critic_state = "running"
+    else:
+        critic_state = "pending"
+    stages.append({"key": "critic", "label": f"Reviewing quality ({critic_done} of {total})",
+                   "state": critic_state})
+
     stages.append({"key": "validation", "label": "Validating",
                    "state": _leaf_state(stage_state.get("validation"))})
     stages.append({"key": "save", "label": "Saved", "state": _leaf_state(stage_state.get("save"))})
@@ -367,6 +390,7 @@ def generation_progress(run_id: str) -> dict:
         weights = STAGE_WEIGHTS_WITH_URL if expects_reading_page else STAGE_WEIGHTS_NO_URL
         full_state = {key: "done" for key in weights}
         full_state.update({pipeline.asset_stage_key(a): "done" for a in pipeline.ASSET_ORDER})
+        full_state.update({pipeline.critic_stage_key(a): "done" for a in pipeline.ASSET_ORDER})
         return {"stages": _stage_list(full_state, expects_reading_page), "pct": 1.0,
                 "done": True, "error": None,
                 "summary": {"duration_s": run_data.get("duration_s"),
@@ -463,7 +487,11 @@ def export_run_endpoint(run_id: str):
     paths = export.export_run(_run_dir(run_id))
     _audit(run_id, {"event": "exported", "files": [p.name for p in paths.values()]})
     files = [{"name": p.name, "url": f"/api/runs/{run_id}/export/{p.name}"} for p in paths.values()]
-    return {"files": files}
+    response = {"files": files}
+    warning = export.final_url_warning(run)
+    if warning:
+        response["warning"] = warning
+    return response
 
 
 @app.get("/api/runs/{run_id}/export/{filename}")

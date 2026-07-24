@@ -237,9 +237,12 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
     on_stage: optional callable(stage, state) with state 'start'|'done',
     fired at the boundaries of: reading_page, building_knowledge, brief,
     strategy, each asset type as 'asset_<type>' (from executor threads),
-    validation, save. reading_page only fires when a URL is actually
-    scraped. Default None = no-op; any exception it raises is swallowed
-    (see _notify).
+    each asset's LLM critic review as 'critic_<type>' (fired from inside
+    generate.generate_asset — only meaningful once that asset's
+    deterministic issues are already zero; 'done' fires immediately, no
+    'start', when the critic is skipped), validation, save. reading_page
+    only fires when a URL is actually scraped. Default None = no-op; any
+    exception it raises is swallowed (see _notify).
     """
     started = time.monotonic()
     target_url = (url or "").strip() or None
@@ -393,6 +396,14 @@ def asset_stage_key(asset_type: str) -> str:
     return f"asset_{asset_type}"
 
 
+def critic_stage_key(asset_type: str) -> str:
+    """The on_stage() key for one asset's LLM critic review phase, e.g.
+    'critic_google_rsa' — fired from inside generate.generate_asset() around
+    the pass/revise/escalate cycle. Must match generate.critic_stage_key()'s
+    format exactly (duplicated to avoid a circular import)."""
+    return f"critic_{asset_type}"
+
+
 def _generate_one(asset_type, brief, strategy, audit, usage_events, timings, overrides,
                   on_stage=None):
     # Runs on an executor thread — on_stage implementations must be thread-safe.
@@ -400,7 +411,8 @@ def _generate_one(asset_type, brief, strategy, audit, usage_events, timings, ove
     _notify(on_stage, stage_key, "start")
     start = time.monotonic()
     record, events = generate.generate_asset(asset_type, brief, strategy,
-                                             audit=audit, overrides=overrides)
+                                             audit=audit, overrides=overrides,
+                                             on_stage=on_stage)
     usage_events.extend(events)
     timings[asset_type] = round(time.monotonic() - start, 1)
     _notify(on_stage, stage_key, "done")

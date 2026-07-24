@@ -112,10 +112,24 @@ class LPHero(BaseModel):
     options: list[LPHeroOption] = Field(min_length=2, max_length=2)
 
 
+# ---------- Quality critic (LLM review stage, pre-display) ----------
+
+class CriticNote(BaseModel):
+    variant_index: int | None   # None = applies to the asset as a whole
+    issue: str                  # what a senior reviewer would stop on, and why
+    fix_direction: str          # the direction of the fix, not a full rewrite
+
+
+class CriticVerdict(BaseModel):
+    asset_type: str
+    verdict: Literal["pass", "revise"]
+    notes: list[CriticNote]     # empty when verdict == "pass"
+
+
 # ---------- Review / bookkeeping (never sent to the LLM) ----------
 
 class ValidationIssue(BaseModel):
-    level: Literal["error", "warn"]
+    level: Literal["error", "warn", "critic"]
     rule: str
     message: str
     location: str

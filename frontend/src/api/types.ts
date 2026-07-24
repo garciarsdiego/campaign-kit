@@ -104,7 +104,7 @@ export type AssetContent = GoogleRSAContent | LinkedInContent | NurtureEmailCont
 // ---------- Review / bookkeeping ----------
 
 export interface ValidationIssue {
-  level: 'error' | 'warn'
+  level: 'error' | 'warn' | 'critic'
   rule: string
   message: string
   location: string

@@ -67,6 +67,10 @@ ships without human approval.
    four asset prompts, honoring the schemas in `src/schemas.py`.
 6. **Validate** — run `python -m src.validate --file <run.json>`. Regenerate
    errors using `prompts/regenerate.md` (violations go into context).
+6b. **Critique** — before presenting anything, apply `prompts/critic.md` to
+   your own output (on agent surfaces YOU are the critic). Revise once from
+   the notes; what still fails arrives as `needs_human_edit` with the notes
+   attached. Nothing is shown that a senior marketer wouldn't ship.
 7. **Save** — write the run in the standard format (`docs/run-format.md`)
    under `runs/<timestamp>/`. Every saved run gets a self-contained
    `review.html` by default (re-render anytime:
