@@ -1,0 +1,197 @@
+"""review_html.py regression tests — run: python -m pytest -q
+
+Renders review.html from real runs on disk (copied into tmp_path so the
+source runs/ directory is never touched) and checks the self-contained
+output: variants present, export button, the logo data-URI, zero leaked
+secrets, and that a needs_human_edit run surfaces its issues."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from src import review_html
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNS_DIR = ROOT / "runs"
+
+CLEAN_RUN = "20260723-183525"          # 4 assets, no needs_human_edit
+NEEDS_EDIT_RUN = "20260723-215119"     # google_rsa needs_human_edit, 1 error
+
+
+def _copy_run(tmp_path: Path, run_id: str) -> Path:
+    src = RUNS_DIR / run_id
+    dst = tmp_path / run_id
+    shutil.copytree(src, dst)
+    return dst
+
+
+@pytest.fixture
+def clean_run_dir(tmp_path):
+    return _copy_run(tmp_path, CLEAN_RUN)
+
+
+@pytest.fixture
+def needs_edit_run_dir(tmp_path):
+    return _copy_run(tmp_path, NEEDS_EDIT_RUN)
+
+
+def _run_json(run_dir: Path) -> dict:
+    return json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+
+
+# ---------- render() / CLI plumbing ----------
+
+def test_render_writes_review_html_in_run_dir(clean_run_dir):
+    out_path = review_html.render(clean_run_dir)
+    assert out_path == clean_run_dir / "review.html"
+    assert out_path.exists()
+    assert out_path.read_text(encoding="utf-8").startswith("<!doctype html>")
+
+
+def test_render_accepts_str_path(clean_run_dir):
+    out_path = review_html.render(str(clean_run_dir))
+    assert out_path.exists()
+
+
+def test_cli_main(clean_run_dir, monkeypatch, capsys):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["review_html", "--run", str(clean_run_dir)])
+    review_html.main()
+    assert (clean_run_dir / "review.html").exists()
+    captured = capsys.readouterr()
+    assert "review.html" in captured.out
+
+
+# ---------- content: variants, export button, logo data-URI ----------
+
+def test_html_contains_every_asset_and_variant_copy(clean_run_dir):
+    run = _run_json(clean_run_dir)
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+
+    assert "Google Search" in html_text
+    assert "LinkedIn" in html_text
+    assert "Nurture email" in html_text
+    assert "Landing page hero" in html_text
+
+    google = next(a for a in run["assets"] if a["type"] == "google_rsa")
+    for variant in google["content"]["variants"]:
+        # headline1 | headline2 combination should appear verbatim
+        assert variant["hook_headlines"][0] in html_text
+        assert variant["cta_headlines"][0] in html_text
+
+    linkedin = next(a for a in run["assets"] if a["type"] == "linkedin")
+    for variant in linkedin["content"]["variants"]:
+        assert variant["headline"] in html_text
+
+    email = next(a for a in run["assets"] if a["type"] == "nurture_email")
+    assert email["content"]["subject"] in html_text
+
+    hero = next(a for a in run["assets"] if a["type"] == "lp_hero")
+    for option in hero["content"]["options"]:
+        assert option["headline"] in html_text
+
+
+def test_html_has_variant_review_controls_and_export_button(clean_run_dir):
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert "variant-control" in html_text
+    assert "Approved" in html_text
+    assert "Needs review" in html_text
+    assert "Disapproved" in html_text
+    assert 'id="export-btn"' in html_text
+    assert "Export review (0)" in html_text
+    assert "Copy JSON" in html_text
+    # exact API contract shape referenced by the export/collect logic
+    assert "asset_type" in html_text
+    assert "variant_index" in html_text
+
+
+def test_html_embeds_logo_data_uri_exactly_once(clean_run_dir):
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert html_text.count("data:image/png;base64,") == 1
+
+
+def test_html_has_zero_leaked_keys(clean_run_dir):
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert "sk-" not in html_text
+    assert "ctxt_" not in html_text
+
+
+def test_html_out_of_base_badge_only_when_applicable(clean_run_dir, needs_edit_run_dir):
+    not_out_of_base = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert "OUT-OF-BASE" not in not_out_of_base
+
+    run = _run_json(needs_edit_run_dir)
+    assert run.get("out_of_base") is True
+    out_of_base_html = review_html.render(needs_edit_run_dir).read_text(encoding="utf-8")
+    assert "OUT-OF-BASE" in out_of_base_html
+
+
+# ---------- needs_human_edit rendering ----------
+
+def test_needs_human_edit_run_renders_its_issues(needs_edit_run_dir):
+    run = _run_json(needs_edit_run_dir)
+    google = next(a for a in run["assets"] if a["type"] == "google_rsa")
+    assert google["status"] == "needs_human_edit"
+    assert google["issues"], "fixture run must actually carry an issue to exercise this path"
+
+    html_text = review_html.render(needs_edit_run_dir).read_text(encoding="utf-8")
+    assert "needs-edit-box" in html_text
+    assert "Needs human edit" in html_text
+    for issue in google["issues"]:
+        assert issue["rule"] in html_text
+        assert issue["message"] in html_text
+        assert issue["location"] in html_text
+
+
+def test_clean_run_has_no_needs_edit_box(clean_run_dir):
+    # The CSS rule for .needs-edit-box is always present (static stylesheet) —
+    # what must be absent is the actual rendered box, i.e. the opening <div>.
+    run = _run_json(clean_run_dir)
+    assert all(a["status"] != "needs_human_edit" for a in run["assets"])
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert '<div class="needs-edit-box">' not in html_text
+
+
+# ---------- helper functions (pure, no filesystem) ----------
+
+@pytest.mark.parametrize("url,expected", [
+    (None, "academy.nebius.com"),
+    ("https://example.com/page", "example.com"),
+    ("https://www.example.com/page", "example.com"),
+])
+def test_extract_domain(url, expected):
+    assert review_html._extract_domain(url) == expected
+
+
+def test_format_run_label_out_of_base_suffix():
+    label = review_html._format_run_label("20260723-183525", "https://example.com", True)
+    assert label == "23 Jul 18:35 · example.com · out-of-base"
+
+
+def test_format_run_label_brief_only():
+    label = review_html._format_run_label("20260723-183525", None, True)
+    assert label.endswith("brief-only · out-of-base")
+
+
+@pytest.mark.parametrize("text,fold_at,expected", [
+    ("short text", 150, True),
+    ("x" * 200, 150, False),                       # no punctuation before the fold
+    ("Short sentence. " + "x" * 200, 150, True),    # sentence ends before the fold
+])
+def test_fold_ends_cleanly(text, fold_at, expected):
+    assert review_html._fold_ends_cleanly(text, fold_at) is expected
+
+
+def test_render_inline_bold_and_italic():
+    out = review_html._render_inline("plain **bold** and *italic* text")
+    assert "<strong>bold</strong>" in out
+    assert "<em>italic</em>" in out
+    assert "plain " in out
+
+
+def test_esc_prevents_html_injection():
+    out = review_html._esc('<script>alert(1)</script> & "quotes"')
+    assert "<script>" not in out
+    assert "&lt;script&gt;" in out

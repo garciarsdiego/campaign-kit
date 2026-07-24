@@ -2,22 +2,20 @@
 
 Status: ready_for_review · Versions: 1
 
-**Subject** (45 chars): Your AI investment needs an adoption baseline
+**Subject** (45 chars): Your AI investment needs a readiness baseline
 
-**Preheader** (70 chars): Identify where readiness is breaking down before adding more activity.
+**Preheader** (79 chars): Find the human-layer gaps holding back impact before committing more resources.
 
-**CTA**: Get the AI Readiness Assessment → https://academy.nebius.com/business/ai-adoption-assessment/en
+**CTA**: Get your readiness baseline and roadmap → https://academy.nebius.com/business/ai-adoption-assessment/en
 
 ---
 
-The tools are live. The metrics still are not moving.
+Your AI tools and pilots are live. But if business metrics are not moving, more technology may not be the answer.
 
-That gap is common: 95% of enterprise AI pilots fail to deliver measurable P&L impact, according to MIT's *The GenAI Divide* (2025).
+MIT reports that 95% of enterprise AI pilots fail to deliver measurable P&L impact. The issue is often the human layer: whether capability, workflows and adoption are changing alongside deployment.
 
-Tool rollout is not the same as organizational adoption. AI transformation succeeds or stalls at the human layer-where unclear capability gaps can turn more pilots into more activity without measurable progress.
+The AI Readiness Assessment helps establish where your organization stands. You receive a readiness baseline and a roadmap identifying the priorities to address next - before more budget and executive time follow scattered activity.
 
-The AI Readiness Assessment gives you a baseline of your organization's readiness and a roadmap for what to prioritize next.
+[Assess your organization's AI readiness](https://academy.nebius.com/business/ai-adoption-assessment/en)
 
-[Get the AI Readiness Assessment](https://academy.nebius.com/business/ai-adoption-assessment/en)
-
-From there, Evolve can help build capability in the flow of work and verify progress through real tasks-not simulations.
+From there, the roadmap can guide where continuous capability development in the flow of work - and progress verified through real tasks - comes next with Evolve.

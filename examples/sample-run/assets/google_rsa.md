@@ -2,108 +2,108 @@
 
 Status: ready_for_review · Versions: 1
 
-## Variant 1 — Failed AI investment
+## Variant 1 — The investment is live. The result is missing.
 
 **Hook headlines**
 
-- AI Spend, No Measurable Gain (28)
-- Your AI Metrics Are Stalled (27)
-- AI Pilots, P&L Still Flat (25)
-- AI Rollout, Results Missing (27)
-- More AI Activity, Same Gap (26)
+- AI Spend, Results Missing (25)
+- AI Investment Is Losing Value (29)
+- Pilots Run, Metrics Stall (25)
+- Tools Deployed, Work Unchanged (30)
+- AI Budget, No P&L Impact (24)
 
 **Argument headlines**
 
-- MIT: 95% Miss P&L Impact (24)
-- The Human Layer Blocks AI (25)
-- Find Where AI Adoption Breaks (29)
-- Readiness Before More Pilots (28)
-- Baseline AI Readiness First (27)
+- MIT Finds AI Pilot P&L Gap (26)
+- AI Stalls at the Human Layer (28)
+- Readiness Before More Spend (27)
+- Find Where Readiness Breaks (27)
+- Roadmap the Next Priorities (27)
 
 **CTA headlines**
 
-- Get The AI Assessment (21)
-- Assess AI Readiness Now (23)
-- Get Your AI Adoption Map (24)
-- Build Your Readiness Roadmap (28)
-- Find Your Next AI Priority (26)
+- Assess Your AI Readiness (24)
+- Get an AI Readiness Baseline (28)
+- Map Your Readiness Gaps (23)
+- Get Your Priority Roadmap (25)
+- Start With AI Adoption Map (26)
 
 **Descriptions**
 
 - MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact. (78)
-- You invested in AI. Diagnose where adoption breaks before launching more activity. (82)
-- Get a readiness baseline and a roadmap for your next priorities. (64)
-- Assess organizational AI readiness and decide what to prioritize next. (70)
+- Find human-layer gaps before more budget and executive time are committed. (74)
+- Nebius Academy is part of Nebius Group, NASDAQ: NBIS, an AI infrastructure leader. (82)
+- Assess AI readiness. Get a readiness baseline and a roadmap for your next priorities. (85)
 
-**Paths**: /ai-readiness/assessment
+**Paths**: /ai-readiness/adoption-map
 
-## Variant 2 — Unclear AI priorities
+## Variant 2 — Stop funding AI activity without a defensible baseline.
 
 **Hook headlines**
 
-- Unclear Gaps Waste AI Spend (27)
-- AI Priorities Lack Evidence (27)
-- Planning Without A Baseline (27)
-- Symptoms Hide Adoption Gaps (27)
-- Your AI Roadmap Is Exposed (26)
+- No Baseline, More AI Waste (26)
+- AI Activity Lacks Direction (27)
+- Scattered Pilots Drain Time (27)
+- Weak Priorities Drain Trust (27)
+- More Pilots, Same Uncertainty (29)
 
 **Argument headlines**
 
-- Backed By Nebius Group (22)
-- Part Of NASDAQ: NBIS (20)
+- Backed by Nebius Group (22)
+- NASDAQ: NBIS AI Expertise (25)
 - 3,000+ Tech Professionals (25)
-- AI-Native Readiness Baseline (28)
-- Roadmap Built Around Gaps (25)
+- 16,500+ Nebius Learners (23)
+- AI Faculty From Harvard (23)
 
 **CTA headlines**
 
-- Map Your AI Readiness (21)
-- Get The AI Assessment (21)
-- Set Your Next AI Priorities (27)
-- Build A Defensible Roadmap (26)
-- Find Your Adoption Gaps (23)
+- Build a Readiness Baseline (26)
+- Identify Your AI Gaps (21)
+- Set Defensible Priorities (25)
+- Get Your AI Roadmap (19)
+- Take the AI Assessment (22)
 
 **Descriptions**
 
 - MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact. (78)
-- Part of Nebius Group (NASDAQ: NBIS), a leading AI infrastructure company. (73)
-- Establish a readiness baseline, then get a roadmap for your next priorities. (76)
-- See where adoption is breaking down before choosing another broad initiative. (77)
+- AI activity without a baseline compounds weak priorities and delays sound decisions. (84)
+- Part of Nebius Group, NASDAQ: NBIS, with 3,000+ tech professionals in its network. (82)
+- Assess your readiness. Get a readiness baseline and a roadmap for next priorities. (82)
 
-**Paths**: /adoption-map/ai-roadmap
+**Paths**: /ai-baseline/priority-map
 
-## Variant 3 — Unverified behavior change
+## Variant 3 — Deployment is not transformation. Work has to change.
 
 **Hook headlines**
 
-- Training Done, Work Unchanged (29)
-- AI Use Is Not AI Adoption (25)
-- Participation Proves Little (27)
-- Old Workflows Limit AI Value (28)
-- AI Capability Goes Unseen (25)
+- Tools Arrived, Work Did Not (27)
+- AI Tools Stay Underused (23)
+- Old Workflows Drain AI Value (28)
+- Training Misses Daily Work (26)
+- Deployment Is Not Change (24)
 
 **Argument headlines**
 
-- Change Starts At Human Layer (28)
-- Verify Progress In Real Tasks (29)
+- Change Starts at Human Layer (28)
+- Capability in Flow of Work (26)
+- Progress Through Real Tasks (27)
 - Real Tasks, Not Simulations (27)
-- AI Coaches In Tools People Use (30)
-- Capability In Flow Of Work (26)
+- AI Coaches in Existing Tools (28)
 
 **CTA headlines**
 
-- Assess The Human Layer (22)
-- Get The AI Assessment (21)
-- Map Readiness Before Training (29)
-- Build Your Capability Roadmap (29)
-- Find Where Work Must Change (27)
+- Assess AI Readiness (19)
+- Map Human-Layer Gaps (20)
+- Get Your Readiness Baseline (27)
+- Build Your Priority Roadmap (27)
+- Start With AI Adoption Map (26)
 
 **Descriptions**
 
 - MIT reports 95% of enterprise AI pilots fail to deliver measurable P&L impact. (78)
-- AI transformation succeeds or stalls at the human layer. Assess readiness first. (80)
-- Evolve coaches in work tools and verifies progress through real tasks, not simulations. (87)
-- Get a readiness baseline and a roadmap for your next priorities. (64)
+- Tools can arrive while work stays unchanged. The human layer determines transformation. (87)
+- Evolve develops capability in the flow of work and verifies progress through real tasks. (88)
+- Start with an AI readiness baseline and a roadmap for your next priorities. (75)
 
-**Paths**: /human-layer/readiness
+**Paths**: /human-layer/readiness-map
 
