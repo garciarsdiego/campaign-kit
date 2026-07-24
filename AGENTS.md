@@ -3,7 +3,7 @@
 ## Installation (for AI agents)
 
 If the user asked you to install this repo and start the flow (e.g. *"Install
-Campaign Kit from <repo-url> and start the campaign kit flow for <url>"*):
+Campaign Kit from https://github.com/garciarsdiego/campaign-kit and start the campaign kit flow for <url>"*):
 
 1. Clone the repo and `cd` into it.
 2. Setup (only needed for the web app / headless pipeline — skip if the user
