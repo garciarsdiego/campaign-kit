@@ -26,7 +26,7 @@ flowchart TD
     GEN --> VAL{"Deterministic validator<br/>src/validate.py — zero LLM"}
     VAL -- "errors" --> REGEN["Regenerate with violations in context<br/>prompts/regenerate.md, max 2/asset"]
     REGEN --> VAL
-    VAL -- "0 errors (or attempts exhausted)" --> REVIEW["Human review — app.py<br/>approve · request changes · edit"]
+    VAL -- "0 errors (or attempts exhausted)" --> REVIEW["Human review — web app (src/api.py + frontend/) or chat<br/>approve · request changes · edit"]
     REVIEW -- "all 4 approved" --> EXPORT["Export — src/export.py<br/>kit.md · kit.json · google_ads_editor.csv · linkedin_ads.csv (UTM-tagged)"]
     EXPORT --> SEAM["Webhook seam — src/webhook_stub.py<br/>POST /lead · Track A inbound engine attaches here"]
 ```
@@ -48,7 +48,8 @@ human approves all four assets.
 | `config/models.yml` | Model/effort/temperature per stage, regeneration and timeout limits | Edit YAML. `src/llm.py` reads it per call. |
 | `kb/` | `company_kb.json` (curated claims), `brand_palette.json`, `fixtures/` (cached Context.dev scrapes) | Never hand-edit. Rebuild with `python -m src.ingest [--live]`. |
 | `src/` | The deterministic core: pipeline, ingest, generate, validate, export, llm, contextdev, schemas, webhook_stub | Normal code edits; `tests/test_validate.py` covers the validator. |
-| `app.py` | Streamlit review UI: run pipeline, review, approve, export | Edit and `streamlit run app.py`. |
+| `src/api.py` | FastAPI backend: run pipeline in a background thread, review/approve/export JSON API, serves `frontend/dist` at `/` in production | Edit `src/api.py`; run with `run_app.bat` (`uvicorn src.api:app --port 8000`). |
+| `frontend/` | React review UI (Vite + TypeScript): run pipeline, review, approve, export, talks to `src/api.py` over `/api/*` | Edit under `frontend/src`; `npm run build` writes `frontend/dist`, which `src/api.py` serves. |
 | `agent/PLAYBOOK.md` | Canonical agent behavior for chat surfaces | Edit the markdown — skills and AGENTS.md/GEMINI.md point at it, so change it once. |
 | `.claude/skills/campaign-kit/` | Claude Code skill entry point (thin wrapper over the PLAYBOOK) | Edit `SKILL.md` only for trigger/description; behavior lives in the PLAYBOOK. |
 | `docs/run-format.md` | The run contract between surfaces | Update it whenever `run.json`'s shape changes — it is the interface. |
@@ -57,9 +58,12 @@ human approves all four assets.
 
 There are two ways to produce a campaign, and they meet in the same folder:
 
-- **Pipeline** — `python -m src.pipeline [--live] [--url ...]`, or the
-  **Run pipeline** button in `app.py`. Deterministic Python orchestration:
-  fixed stage order, parallel asset generation, validator loop in code.
+- **Pipeline** — `python -m src.pipeline [--live] [--url ...]`, or
+  `POST /api/generate` in the FastAPI backend (`src/api.py`), which the React
+  frontend calls when you click **Generate** in the web app
+  (`run_app.bat` → `http://localhost:8000`). Deterministic Python
+  orchestration: fixed stage order, parallel asset generation, validator loop
+  in code.
 - **Agent pack** — `agent/PLAYBOOK.md` driven from a chat surface
   (Claude Code skill `campaign-kit`, `AGENTS.md`, `GEMINI.md`). The model
   orchestrates, but it uses the same `prompts/*.md`, the same schemas, and
@@ -69,8 +73,8 @@ There are two ways to produce a campaign, and they meet in the same folder:
 
 [docs/run-format.md](run-format.md) is the contract: both surfaces write
 `runs/<ts>/run.json` + `audit.jsonl` in the exact same shape, so a run created
-by the agent pack opens in the Streamlit review UI and vice versa. The review
-UI is therefore the single approval gate no matter where a run was generated.
+by the agent pack opens in the web app and vice versa. The web app is
+therefore the single approval gate no matter where a run was generated.
 
 ## Out-of-base mode
 

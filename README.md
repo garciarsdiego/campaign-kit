@@ -30,13 +30,18 @@ Three design decisions do the work most "AI copy generators" skip:
 
 ## Quickstart
 
+Double-click `run_app.bat` (after a one-time setup below) — it starts the
+FastAPI backend and opens `http://localhost:8000` for you. Or, the same thing
+as 3 commands:
+
 ```bash
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-copy .env.example .env   # add your OpenAI + Context.dev keys
-set PYTHONUTF8=1
-.venv\Scripts\streamlit run app.py
+python -m venv .venv && .venv\Scripts\pip install -r requirements.txt && copy .env.example .env
+cd frontend && npm install && npm run build && cd ..
+run_app.bat
 ```
+
+(Add your OpenAI + Context.dev keys to `.env` before the last step —
+`run_app.bat` refuses to start without it.)
 
 Or run headless: `.venv\Scripts\python -m src.pipeline` (add `--live` to
 scrape fresh instead of using cached fixtures; add `--url <any page>` for
@@ -55,13 +60,15 @@ prompts, specs, brand rules, and a playbook. Surfaces are interchangeable:
 | Codex & AGENTS.md-aware CLIs | [AGENTS.md](AGENTS.md) |
 | Gemini CLI | [GEMINI.md](GEMINI.md) |
 | Deterministic pipeline | `python -m src.pipeline` |
-| Review & approval UI | `streamlit run app.py` |
+| Web app — review & approval | `run_app.bat` → http://localhost:8000 |
 
 Every surface writes the same run format
 ([docs/run-format.md](docs/run-format.md)), so the review UI governs any
 output regardless of where it was generated. Full flow and file map:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · canonical behavior:
-[agent/PLAYBOOK.md](agent/PLAYBOOK.md).
+[agent/PLAYBOOK.md](agent/PLAYBOOK.md) · step-by-step walkthrough with real
+commands, example dialogue and troubleshooting per tool:
+[docs/USING-THE-AGENT.md](docs/USING-THE-AGENT.md).
 
 ## Where the thinking lives
 

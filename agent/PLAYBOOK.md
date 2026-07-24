@@ -9,6 +9,16 @@ so the review UI governs every output no matter where it was generated.
 The model does judgment-heavy work; code does what must never depend on a
 model: character counts, banned phrases, evidence checks, export formats.
 
+**Engines per surface (key-less agent mode).** When this pack runs inside a
+coding agent (Claude Code, Codex, Gemini), the host LLM IS the generation
+engine: it writes the assets itself following `prompts/` and `config/`, and
+researches pages with its own web tools. No API keys are required on this
+surface — the deterministic CLIs it must call (`python -m src.validate`,
+`python -m src.export`) have zero API dependencies. The OpenAI and
+Context.dev keys in `.env` power only the web app and the headless pipeline
+(`python -m src.pipeline`). Both engines write the same run format and obey
+the same rules.
+
 ## What this agent is
 
 Campaign Kit turns a single input — a product page URL, a one-pager, or a
@@ -58,9 +68,18 @@ ships without human approval.
 6. **Validate** — run `python -m src.validate --file <run.json>`. Regenerate
    errors using `prompts/regenerate.md` (violations go into context).
 7. **Save** — write the run in the standard format (`docs/run-format.md`)
-   under `runs/<timestamp>/`.
-8. **Review** — the user approves in chat, or opens the shared review UI:
-   `streamlit run app.py` (any run loads there, whatever surface created it).
+   under `runs/<timestamp>/`. Every saved run gets a self-contained
+   `review.html` by default (re-render anytime:
+   `python -m src.review_html --run runs/<ts>` — key-less).
+8. **Review (visual by default)** — point the user to
+   `runs/<ts>/review.html`: they review the real mockups, set per-variant
+   statuses and comments, and click **Export review** to download
+   `review-<run_id>.json`. When they hand it back (file path or pasted
+   JSON), apply it: comments → regenerate that asset citing the variants;
+   `disapproved` without a comment → replace that variant with a genuinely
+   different angle; clear the asset's variant statuses after regeneration;
+   re-render `review.html` and repeat until approved. Alternatives: approve
+   in chat, or the web app (`run_app.bat` → http://localhost:8000).
 9. **Export** — after approval: `python -m src.export --run runs/<ts>` →
    `kit.md`, `kit.json`, `google_ads_editor.csv` (import-ready columns),
    `linkedin_ads.csv` — UTM taxonomy applied to every final URL.
@@ -73,4 +92,4 @@ ships without human approval.
 | Codex / AGENTS.md-aware CLIs | `AGENTS.md` at repo root |
 | Gemini CLI | `GEMINI.md` at repo root |
 | Deterministic pipeline | `python -m src.pipeline [--live]` |
-| Review & approval UI | `streamlit run app.py` |
+| Web app (review & approval) | `run_app.bat` → http://localhost:8000 |
