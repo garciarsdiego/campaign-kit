@@ -131,7 +131,7 @@ def _fake_run_data(run_id, url, short_brief, out_of_base, input_kind):
 
 def test_generate_reports_progress_via_mocked_pipeline(client, tmp_path, monkeypatch):
     def fake_run_pipeline(live=False, url=None, brief=None, attachment_text=None,
-                          progress=print, on_stage=None):
+                          progress=print, on_stage=None, profile=None):
         run_id = "20990101-000000"
         run_dir = tmp_path / run_id
         (run_dir / "assets").mkdir(parents=True)
@@ -180,6 +180,59 @@ def test_generate_reports_progress_via_mocked_pipeline(client, tmp_path, monkeyp
     assert r2.status_code == 200
 
 
+def test_generate_propagates_quality_speed_as_profile_to_pipeline(client, tmp_path, monkeypatch):
+    captured = {}
+
+    def fake_run_pipeline(live=False, url=None, brief=None, attachment_text=None,
+                          progress=print, on_stage=None, profile=None):
+        captured["profile"] = profile
+        run_id = "20990101-000002"
+        run_dir = tmp_path / run_id
+        (run_dir / "assets").mkdir(parents=True)
+        on_stage("save", "start")
+        run_data = _fake_run_data(run_id, url, brief, False, "url")
+        (run_dir / "run.json").write_text(json.dumps(run_data), encoding="utf-8")
+        on_stage("save", "done")
+        return run_dir
+
+    monkeypatch.setattr(api_module.pipeline, "run_pipeline", fake_run_pipeline)
+
+    r = client.post("/api/generate", json={
+        "url": "https://academy.nebius.com/business", "live": False, "quality_speed": 2})
+    assert r.status_code == 200
+    assert captured["profile"] == 2
+
+
+def test_generate_rejects_quality_speed_out_of_range(client):
+    r = client.post("/api/generate", json={
+        "url": "https://academy.nebius.com/business", "live": False, "quality_speed": 7})
+    assert r.status_code == 422
+
+
+def test_quality_profiles_endpoint_mirrors_config(client):
+    from src import llm
+    r = client.get("/api/meta/quality-profiles")
+    assert r.status_code == 200
+    body = r.json()
+    config = llm._models_config()
+    assert body["default_level"] == str(config["default_profile"])
+    levels = {row["level"]: row["label"] for row in body["levels"]}
+    assert levels["4"] == "Quality"
+    assert set(levels) == set(config["quality_speed_profiles"])
+
+
+def test_run_json_profile_exposed_on_get_run(client, tmp_path):
+    run_id = "20260101-050505"
+    run_dir = _make_run(tmp_path, run_id)
+    run_data = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    run_data["profile"] = {"level": "2", "label": "Fast"}
+    (run_dir / "run.json").write_text(json.dumps(run_data), encoding="utf-8")
+
+    r = client.get(f"/api/runs/{run_id}")
+    assert r.status_code == 200
+    assert r.json()["profile"] == {"level": "2", "label": "Fast"}
+
+
 def test_generate_rejects_when_no_input_given(client):
     r = client.post("/api/generate", json={"live": False})
     assert r.status_code == 400
@@ -194,7 +247,7 @@ def test_generate_brief_only_skips_reading_page_and_marks_out_of_base(
     captured = {}
 
     def fake_run_pipeline(live=False, url=None, brief=None, attachment_text=None,
-                          progress=print, on_stage=None):
+                          progress=print, on_stage=None, profile=None):
         captured["url"] = url
         captured["brief"] = brief
         captured["attachment_text"] = attachment_text
@@ -279,7 +332,7 @@ def test_review_disapproved_variant_without_comment_generates_auto_feedback(
     captured = {}
 
     def fake_regenerate_with_feedback(record_dict, feedback_text, brief, strategy,
-                                      audit=None, overrides=None):
+                                      audit=None, overrides=None, profile=None):
         captured["feedback_text"] = feedback_text
         from src.schemas import AssetRecord
         updated = dict(record_dict)
@@ -313,7 +366,7 @@ def test_review_comment_cites_variant_number(client, tmp_path, monkeypatch):
     captured = {}
 
     def fake_regenerate_with_feedback(record_dict, feedback_text, brief, strategy,
-                                      audit=None, overrides=None):
+                                      audit=None, overrides=None, profile=None):
         captured["feedback_text"] = feedback_text
         from src.schemas import AssetRecord
         updated = dict(record_dict)

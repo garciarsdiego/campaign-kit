@@ -61,7 +61,7 @@ class _StageScript:
         self.scripts = {stage: list(entries) for stage, entries in scripts.items()}
         self.calls: list[str] = []
 
-    def __call__(self, stage_name, prompt_text, input_payload, schema_model):
+    def __call__(self, stage_name, prompt_text, input_payload, schema_model, profile=None):
         self.calls.append(stage_name)
         queue = self.scripts.get(stage_name)
         if not queue:

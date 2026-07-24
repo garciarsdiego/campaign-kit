@@ -223,7 +223,7 @@ def _build_knowledge(target_url, out_of_base, live, short_brief, input_kind,
 
 def run_pipeline(live: bool = False, url: str | None = None, brief: str | None = None,
                  attachment_text: str | None = None, progress=print,
-                 on_stage=None) -> Path:
+                 on_stage=None, profile: str | int | None = None) -> Path:
     """Full run. Returns the run directory. `progress` gets one line per stage.
 
     Inputs — at least one of url / brief / attachment_text is required:
@@ -243,8 +243,16 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
     'start', when the critic is skipped), validation, save. reading_page
     only fires when a URL is actually scraped. Default None = no-op; any
     exception it raises is swallowed (see _notify).
+    profile: quality/speed dial, "1".."5" (or an int) — None resolves to
+    config/models.yml's own default_profile ("4"). Applies to every
+    generation-facing stage (brief, strategy, generate, regenerate); critic
+    and kb_build are never affected (see llm.resolve_profile,
+    llm.PROTECTED_STAGES). The resolved {"level", "label"} is saved on
+    run.json as "profile".
     """
     started = time.monotonic()
+    resolved_profile = llm.resolve_profile(profile)
+    profile_meta = resolved_profile["profile"]
     target_url = (url or "").strip() or None
     brief_clean = (brief or "").strip() or None
     attachment_clean = (attachment_text or "").strip() or None
@@ -295,7 +303,8 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
         if short_brief:
             brief_payload["operator_short_brief"] = short_brief
         campaign_brief, seconds = _timed_stage("brief", "brief.md", brief_payload,
-                                               CampaignBrief, usage_events, addendum)
+                                               CampaignBrief, usage_events, addendum,
+                                               profile=profile)
         timings["brief"] = seconds
         audit({"event": "stage_completed", "stage": "brief"})
         progress(f"[brief] done in {seconds}s")
@@ -305,7 +314,7 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
         _notify(on_stage, "strategy", "start")
         strategy, seconds = _timed_stage("strategy", "strategy.md",
                                          {"brief": campaign_brief, "brand": brand_context},
-                                         Strategy, usage_events, addendum)
+                                         Strategy, usage_events, addendum, profile=profile)
         timings["strategy"] = seconds
         audit({"event": "stage_completed", "stage": "strategy"})
         progress(f"[strategy] done in {seconds}s — angles: "
@@ -318,7 +327,7 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
         with ThreadPoolExecutor(max_workers=4) as pool:
             futures = {asset_type: pool.submit(_generate_one, asset_type, campaign_brief,
                                                strategy, audit, usage_events, timings,
-                                               overrides, on_stage)
+                                               overrides, on_stage, profile)
                        for asset_type in ASSET_ORDER}
             for asset_type, future in futures.items():
                 records[asset_type] = future.result()
@@ -351,6 +360,7 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
             "assets": [records[t].model_dump() for t in ASSET_ORDER],
             "usage": {"events": usage_events, "totals": totals},
             "timings": timings,
+            "profile": profile_meta,
         }
         (run_dir / "run.json").write_text(json.dumps(run_data, ensure_ascii=False, indent=2),
                                           encoding="utf-8")
@@ -379,10 +389,10 @@ def run_pipeline(live: bool = False, url: str | None = None, brief: str | None =
         raise
 
 
-def _timed_stage(stage, prompt_file, payload, schema, usage_events, addendum=""):
+def _timed_stage(stage, prompt_file, payload, schema, usage_events, addendum="", profile=None):
     start = time.monotonic()
     prompt = (ROOT / "prompts" / prompt_file).read_text(encoding="utf-8") + addendum
-    result = llm.call_stage(stage, prompt, payload, schema)
+    result = llm.call_stage(stage, prompt, payload, schema, profile=profile)
     seconds = round(time.monotonic() - start, 1)
     usage_events.append({"stage": stage, "asset": None, "model": result["model"],
                          "usage": result["usage"], "duration_s": seconds})
@@ -405,14 +415,14 @@ def critic_stage_key(asset_type: str) -> str:
 
 
 def _generate_one(asset_type, brief, strategy, audit, usage_events, timings, overrides,
-                  on_stage=None):
+                  on_stage=None, profile=None):
     # Runs on an executor thread — on_stage implementations must be thread-safe.
     stage_key = asset_stage_key(asset_type)
     _notify(on_stage, stage_key, "start")
     start = time.monotonic()
     record, events = generate.generate_asset(asset_type, brief, strategy,
                                              audit=audit, overrides=overrides,
-                                             on_stage=on_stage)
+                                             on_stage=on_stage, profile=profile)
     usage_events.extend(events)
     timings[asset_type] = round(time.monotonic() - start, 1)
     _notify(on_stage, stage_key, "done")
@@ -453,6 +463,10 @@ def main() -> None:
                         help="target page (non-Nebius domain = out-of-base mode)")
     parser.add_argument("--short-brief", default=None,
                         help="optional operator context for the brief stage")
+    parser.add_argument("--profile", choices=["1", "2", "3", "4", "5"], default=None,
+                        help="quality/speed dial (1=Turbo/fastest .. 5=Max/highest quality); "
+                             "default is config/models.yml's default_profile (\"4\"/Quality). "
+                             "Never affects the critic or kb_build stages.")
     args = parser.parse_args()
     # CLI convenience only: bare `python -m src.pipeline` (no flags at all)
     # keeps defaulting to the base Nebius page, as documented in README.md.
@@ -462,7 +476,7 @@ def main() -> None:
     if not url and not args.short_brief:
         url = DEFAULT_URL
     try:
-        run_pipeline(live=args.live, url=url, brief=args.short_brief)
+        run_pipeline(live=args.live, url=url, brief=args.short_brief, profile=args.profile)
     except (RuntimeError, ValueError) as exc:
         print(f"[pipeline] stopped: {exc}")
         raise SystemExit(1)

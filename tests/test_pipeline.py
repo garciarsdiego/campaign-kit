@@ -3,6 +3,8 @@ no LLM calls, no network. Full end-to-end runs (real KB/brief/strategy/asset
 generation) are covered by the mocked-pipeline tests in tests/test_api.py and
 by manual live verification against the real OpenAI/Context.dev APIs."""
 
+import sys
+
 import pytest
 
 from src import pipeline
@@ -43,6 +45,50 @@ def test_input_kind_combinations():
 def test_asset_stage_key_prefixes_bare_type():
     assert pipeline.asset_stage_key("google_rsa") == "asset_google_rsa"
     assert pipeline.asset_stage_key("lp_hero") == "asset_lp_hero"
+
+
+# ---------- quality/speed profile plumbing ----------
+
+def test_run_pipeline_rejects_unknown_profile_before_creating_run_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "RUNS_DIR", tmp_path)
+    with pytest.raises(ValueError):
+        pipeline.run_pipeline(url=pipeline.DEFAULT_URL, profile="9")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_cli_accepts_profile_flag_and_passes_it_through(monkeypatch):
+    captured = {}
+
+    def fake_run_pipeline(**kwargs):
+        captured.update(kwargs)
+        return None
+
+    monkeypatch.setattr(pipeline, "run_pipeline", fake_run_pipeline)
+    monkeypatch.setattr(sys, "argv", ["pipeline", "--profile", "2", "--short-brief", "x"])
+    pipeline.main()
+
+    assert captured["profile"] == "2"
+
+
+def test_cli_profile_defaults_to_none_when_flag_omitted(monkeypatch):
+    captured = {}
+
+    def fake_run_pipeline(**kwargs):
+        captured.update(kwargs)
+        return None
+
+    monkeypatch.setattr(pipeline, "run_pipeline", fake_run_pipeline)
+    monkeypatch.setattr(sys, "argv", ["pipeline", "--short-brief", "x"])
+    pipeline.main()
+
+    assert captured["profile"] is None
+
+
+def test_cli_rejects_out_of_range_profile(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["pipeline", "--profile", "6", "--short-brief", "x"])
+    with pytest.raises(SystemExit) as exc:
+        pipeline.main()
+    assert exc.value.code == 2  # argparse's own usage-error exit code
 
 
 # ---------- run_brand resolution (Context.dev Brand API) ----------

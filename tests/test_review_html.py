@@ -245,6 +245,28 @@ def test_html_out_of_base_badge_only_when_applicable(clean_run_dir, needs_edit_r
     assert "OUT-OF-BASE" in out_of_base_html
 
 
+# ---------- quality/speed profile badge ----------
+
+def test_profile_badge_shown_when_present(tmp_path):
+    assets = [_asset_record(t, prefix="Prof") for t in _ASSET_CONTENT_BUILDERS]
+    run = _make_run("20990101-000004", out_of_base=False,
+                    source_url="https://academy.nebius.com/business", assets=assets)
+    run["profile"] = {"level": "2", "label": "Fast"}
+    run_dir = _write_run(tmp_path, "20990101-000004", run)
+
+    html = review_html.render(run_dir).read_text(encoding="utf-8")
+    assert "Fast" in html
+
+
+def test_profile_badge_absent_when_field_missing(clean_run_dir):
+    run = _run_json(clean_run_dir)
+    assert "profile" not in run
+    html = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    # None of the five known profile labels should appear as a stray badge
+    for label in ("Turbo", "Fast", "Balanced", "Quality", "Max"):
+        assert f'chip chip-neutral">{label}<' not in html
+
+
 # ---------- needs_human_edit rendering ----------
 
 def test_needs_human_edit_run_renders_its_issues(needs_edit_run_dir):

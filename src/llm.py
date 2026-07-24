@@ -34,6 +34,58 @@ def _models_config() -> dict:
     return yaml.safe_load(text)
 
 
+# Stages the quality/speed dial can NEVER touch, regardless of what a
+# profile's config declares — the deterministic-quality trust layer
+# (agent/PLAYBOOK.md) is not negotiable at any level of the dial. Enforced
+# here in code, not just by convention in config/models.yml, so a future
+# profile that tries to override either stage is silently ignored rather
+# than silently trusted.
+PROTECTED_STAGES = {"critic", "kb_build"}
+
+
+def resolve_profile(profile: str | int | None) -> dict:
+    """Resolve a quality/speed profile ("1".."5", or None for the config's
+    own default_profile) into an effective models config: the base
+    config/models.yml with that profile's stage/limit overrides merged in
+    (shallow merge, per stage/limit key — a profile only needs to name the
+    keys it changes).
+
+    critic and kb_build are never overridden, even if a profile's config
+    tried to (PROTECTED_STAGES) — checked explicitly here, not merely by
+    omission in the yml.
+
+    Returns the full config dict plus a "profile": {"level", "label"} key
+    describing what was actually applied.
+    """
+    config = _models_config()
+    profiles = config.get("quality_speed_profiles", {}) or {}
+    default_level = str(config.get("default_profile", "4"))
+    level = str(profile) if profile is not None else default_level
+    if level not in profiles:
+        raise ValueError(
+            f"Unknown quality/speed profile {level!r} — must be one of "
+            f"{sorted(profiles, key=int)}")
+
+    chosen = profiles[level]
+
+    resolved_stages = {name: dict(cfg) for name, cfg in config["stages"].items()}
+    for stage_name, overrides in (chosen.get("stages") or {}).items():
+        if stage_name in PROTECTED_STAGES:
+            continue  # guarded — see PROTECTED_STAGES docstring above
+        if stage_name not in resolved_stages:
+            continue  # unknown stage name in a profile — ignore, don't invent one
+        resolved_stages[stage_name] = {**resolved_stages[stage_name], **overrides}
+
+    resolved_limits = dict(config.get("limits", {}))
+    resolved_limits.update(chosen.get("limits") or {})
+
+    resolved = dict(config)
+    resolved["stages"] = resolved_stages
+    resolved["limits"] = resolved_limits
+    resolved["profile"] = {"level": level, "label": chosen.get("label", level)}
+    return resolved
+
+
 def estimate_cost(usage: dict) -> float:
     """Rough USD estimate for one call's token usage."""
     cost = usage.get("input_tokens", 0) / 1_000_000 * PRICE_PER_1M_INPUT
@@ -42,13 +94,16 @@ def estimate_cost(usage: dict) -> float:
 
 
 def call_stage(stage_name: str, prompt_text: str, input_payload: dict,
-               schema_model: type[BaseModel]) -> dict:
+               schema_model: type[BaseModel], profile: str | int | None = None) -> dict:
     """Run one pipeline stage against the Responses API.
+
+    `profile` selects the quality/speed dial ("1".."5"|None→config default);
+    see resolve_profile(). critic and kb_build are never affected by it.
 
     Returns {"data": validated dict, "usage": token usage dict, "model": id}.
     On a JSON/schema validation failure, retries once with the error in context.
     """
-    config = _models_config()
+    config = resolve_profile(profile)
     stage = config["stages"][stage_name]
     timeout = config["limits"]["request_timeout_seconds"]
     api_key = os.environ.get("OPENAI_API_KEY", "")

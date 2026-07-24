@@ -971,6 +971,9 @@ def build_html(run: dict, run_brand: dict | None = None) -> str:
 
     out_of_base_badge = ('<span class="chip chip-warning">OUT-OF-BASE</span>'
                         if run.get("out_of_base") else "")
+    profile_label = (run.get("profile") or {}).get("label")
+    profile_badge = (f'<span class="chip chip-neutral">{_esc(profile_label)}</span>'
+                     if profile_label else "")
 
     palette = _load_palette()
     logo_uri = _logo_data_uri()
@@ -991,6 +994,7 @@ def build_html(run: dict, run_brand: dict | None = None) -> str:
   <div class="run-meta">
     <span class="run-label">{_esc(label)}</span>
     <span class="chip chip-{'primary' if is_live else 'neutral'}">{'Live' if is_live else 'Cached'}</span>
+    {profile_badge}
     {out_of_base_badge}
   </div>
 </header>

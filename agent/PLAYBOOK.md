@@ -53,7 +53,13 @@ ships without human approval.
 
 1. **Input** — accept a URL, a one-pager file, or a short brief in text.
 2. **Scope questions** — ask ONLY what is missing, max 4 questions:
-   conversion offer? audience? channels? hard constraints? If the user says
+   conversion offer? audience? channels? hard constraints? Also offer the
+   **quality×speed dial (1-5, default 4)**: on API surfaces it selects the
+   generation-model profile (config/models.yml quality_speed_profiles); on
+   agent surfaces YOU are the engine, so the dial sets review depth — 1-2:
+   one self-critique pass; 3-4: full critique + one revise cycle; 5:
+   critique + up to two revises. The validator always runs and the critic
+   bar never lowers, at any level. If the user says
    "defaults", proceed with: offer = AI Readiness Assessment · audience =
    enterprise decision-maker (CLO, VP People/L&D, Head of AI Transformation;
    250+ employees) · channels = LinkedIn + Google Search + email + LP hero.

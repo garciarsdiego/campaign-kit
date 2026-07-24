@@ -93,10 +93,6 @@ def _read_prompt(filename: str) -> str:
     return (ROOT / "prompts" / filename).read_text(encoding="utf-8")
 
 
-def _config() -> dict:
-    return yaml.safe_load((ROOT / "config" / "models.yml").read_text(encoding="utf-8"))
-
-
 def _brand() -> dict:
     return yaml.safe_load((ROOT / "config" / "brand.yml").read_text(encoding="utf-8"))
 
@@ -121,7 +117,8 @@ def _generation_payload(asset_type: str, brief: dict, strategy: dict,
 
 def generate_asset(asset_type: str, brief: dict, strategy: dict,
                    audit=None, overrides: dict | None = None,
-                   on_stage=None) -> tuple[AssetRecord, list[dict]]:
+                   on_stage=None, profile: str | int | None = None
+                   ) -> tuple[AssetRecord, list[dict]]:
     """Generate one asset, validate it, regenerate on any issue — error OR
     warn (bounded). Policy: 'ready_for_review' requires ZERO errors AND ZERO
     warns; anything left after max_regenerations_per_asset attempts escalates
@@ -144,18 +141,20 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
     phase as critic_stage_key(asset_type) — 'start'/'done' when the critic
     actually runs, 'done' only (never 'start') when it's skipped because
     deterministic issues remain, so a progress UI still reaches n-of-4.
+    `profile` selects the quality/speed dial — see llm.resolve_profile();
+    it never affects the critic stage itself.
     """
     overrides = overrides or {}
     prompt_file, schema, _ = ASSET_TYPES[asset_type]
     payload = _generation_payload(asset_type, brief, strategy, overrides)
     claims = overrides.get("claims")
     addendum = overrides.get("prompt_addendum", "")
-    max_regens = _config()["limits"]["max_regenerations_per_asset"]
+    max_regens = llm.resolve_profile(profile)["limits"]["max_regenerations_per_asset"]
     events: list[dict] = []
     audit = audit or (lambda event: None)
 
     content, usage = _call(events, "generate", asset_type,
-                           _read_prompt(prompt_file) + addendum, payload, schema)
+                           _read_prompt(prompt_file) + addendum, payload, schema, profile)
     audit({"event": "generated", "asset": asset_type, "usage": usage})
 
     issues = validate.validate_asset(asset_type, content, claims)
@@ -176,7 +175,8 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
             "generation_context": payload,
         }
         content, usage = _call(events, "regenerate", asset_type,
-                               _read_prompt("regenerate.md") + addendum, regen_payload, schema)
+                               _read_prompt("regenerate.md") + addendum, regen_payload, schema,
+                               profile)
         issues = validate.validate_asset(asset_type, content, claims)
         errors = [i for i in issues if i.level == "error"]
         versions.append(AssetVersion(version=len(versions) + 1, author="agent-regenerate",
@@ -198,7 +198,8 @@ def generate_asset(asset_type: str, brief: dict, strategy: dict,
         return record, events
 
     _notify(on_stage, critic_key, "start")
-    record = _critic_review(record, asset_type, payload, claims, addendum, schema, events, audit)
+    record = _critic_review(record, asset_type, payload, claims, addendum, schema, events, audit,
+                            profile)
     _notify(on_stage, critic_key, "done")
     return record, events
 
@@ -214,6 +215,9 @@ def _critic_payload(asset_type: str, generation_payload: dict, content: dict) ->
 
 
 def _call_critic(events: list, asset_type: str, payload: dict) -> tuple[dict, dict]:
+    # No `profile` passed here, deliberately — the critic stage is never
+    # affected by the quality/speed dial (llm.resolve_profile guards it too,
+    # this is defense in depth, not the only place it's enforced).
     start = time.monotonic()
     result = llm.call_stage("critic", _read_prompt("critic.md"), payload, CriticVerdict)
     duration = round(time.monotonic() - start, 1)
@@ -233,10 +237,15 @@ def _critic_notes_to_issues(notes: list[dict]) -> list[ValidationIssue]:
 
 
 def _critic_review(record: AssetRecord, asset_type: str, payload: dict, claims,
-                   addendum: str, schema, events: list, audit) -> AssetRecord:
+                   addendum: str, schema, events: list, audit,
+                   profile: str | int | None = None) -> AssetRecord:
     """Runs only once `record` is already clean of deterministic issues (see
-    generate_asset). Mutates and returns `record`."""
-    max_fix_attempts = _config()["limits"]["critic_fix_attempts"]
+    generate_asset). Mutates and returns `record`. `profile` only affects
+    the regenerate-from-critic-notes fix attempt, never the critic verdict
+    call itself (see _call_critic) nor critic_fix_attempts (limits.critic_
+    fix_attempts still comes from the resolved profile, since profile "5"
+    legitimately raises it — that's a limit, not a stage model/effort)."""
+    max_fix_attempts = llm.resolve_profile(profile)["limits"]["critic_fix_attempts"]
     verdict, _usage = _call_critic(events, asset_type,
                                    _critic_payload(asset_type, payload, record.content))
 
@@ -251,7 +260,8 @@ def _critic_review(record: AssetRecord, asset_type: str, payload: dict, claims,
             "generation_context": payload,
         }
         content, _usage = _call(events, "regenerate", asset_type,
-                                _read_prompt("regenerate.md") + addendum, fix_payload, schema)
+                                _read_prompt("regenerate.md") + addendum, fix_payload, schema,
+                                profile)
         record.content = content
         record.versions.append(AssetVersion(version=len(record.versions) + 1,
                                             author="agent-regenerate", timestamp=_now(),
@@ -287,7 +297,9 @@ def _critic_review(record: AssetRecord, asset_type: str, payload: dict, claims,
 
 def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,
                              strategy: dict, audit=None,
-                             overrides: dict | None = None) -> tuple[AssetRecord, list[dict]]:
+                             overrides: dict | None = None,
+                             profile: str | int | None = None
+                             ) -> tuple[AssetRecord, list[dict]]:
     """Human 'request changes': same mechanics, feedback instead of violations.
     Increments the version and preserves the full history. Same zero-warns
     policy as generate_asset: 'ready_for_review' only with zero errors AND
@@ -308,7 +320,7 @@ def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,
 
     content, usage = _call(events, "regenerate", record.type,
                            _read_prompt("regenerate.md") + overrides.get("prompt_addendum", ""),
-                           payload, schema)
+                           payload, schema, profile)
     issues = validate.validate_asset(record.type, content, claims)
     errors = [i for i in issues if i.level == "error"]
 
@@ -326,10 +338,10 @@ def regenerate_with_feedback(record_dict: dict, feedback_text: str, brief: dict,
 
 
 def _call(events: list, stage: str, asset_type: str, prompt: str,
-          payload: dict, schema) -> tuple[dict, dict]:
+          payload: dict, schema, profile: str | int | None = None) -> tuple[dict, dict]:
     """One LLM call: returns normalized content + usage, logging the event."""
     start = time.monotonic()
-    result = llm.call_stage(stage, prompt, payload, schema)
+    result = llm.call_stage(stage, prompt, payload, schema, profile=profile)
     duration = round(time.monotonic() - start, 1)
     content = validate.normalize_content(result["data"])
     events.append({"stage": stage, "asset": asset_type, "model": result["model"],

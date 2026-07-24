@@ -5,6 +5,8 @@ import { Button } from '../common/Button'
 import { Textarea } from '../common/Textarea'
 import { Dropzone } from './Dropzone'
 import { PreviousRunsModal } from './PreviousRunsModal'
+import { QualitySpeedSlider } from './QualitySpeedSlider'
+import { FALLBACK_QUALITY_PROFILES } from '../../api/qualityProfiles'
 
 interface HomeScreenProps {
   onGenerate: (req: GenerateRequest) => void
@@ -26,6 +28,7 @@ export function HomeScreen({ onGenerate, onOpenRun, disabled, error }: HomeScree
   const [url, setUrl] = useState('')
   const [brief, setBrief] = useState('')
   const [live, setLive] = useState(false)
+  const [qualitySpeed, setQualitySpeed] = useState(Number(FALLBACK_QUALITY_PROFILES.default_level))
   const [attachmentText, setAttachmentText] = useState<string | null>(null)
   const [attachmentName, setAttachmentName] = useState<string | null>(null)
   const [showPrevious, setShowPrevious] = useState(false)
@@ -43,7 +46,7 @@ export function HomeScreen({ onGenerate, onOpenRun, disabled, error }: HomeScree
   function handleSubmit() {
     setTouched(true)
     if (!canSubmit || disabled) return
-    const req: GenerateRequest = { live }
+    const req: GenerateRequest = { live, quality_speed: qualitySpeed }
     if (urlProvided) req.url = url.trim()
     if (brief.trim()) req.brief = brief.trim()
     if (attachmentText) req.attachment_text = attachmentText
@@ -142,6 +145,8 @@ export function HomeScreen({ onGenerate, onOpenRun, disabled, error }: HomeScree
               <span className="absolute left-1 h-4 w-4 rounded-full bg-text-muted transition-transform duration-150 ease-out peer-checked:translate-x-4 peer-checked:bg-text" />
             </span>
           </label>
+
+          <QualitySpeedSlider value={qualitySpeed} onChange={setQualitySpeed} />
 
           {error && (
             <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">

@@ -37,3 +37,38 @@ limits:
   max_regenerations_per_asset: 2   # then escalate to needs_human_edit
   critic_fix_attempts: 1           # one revise cycle from critic notes, then escalate
   request_timeout_seconds: 120
+
+# Operator-facing quality×speed control (web slider / agent 1-5 scale).
+# Profiles override GENERATION stages only — critic and kb_build never
+# downgrade: the trust layer is not negotiable. Benchmarked 2026-07-24 on
+# the same input (see docs; n=1 per profile).
+quality_speed_profiles:
+  "1":
+    label: "Turbo"
+    stages:
+      generate:   { model: gpt-5.6-luna }
+      regenerate: { model: gpt-5.6-luna }
+      brief:      { model: gpt-5.6-terra, reasoning_effort: low }
+      strategy:   { model: gpt-5.6-terra, reasoning_effort: low }
+  "2":
+    label: "Fast"            # benchmarked: ~68s / ~$0.20 end-to-end
+    stages:
+      generate:   { model: gpt-5.6-luna }
+      regenerate: { model: gpt-5.6-luna }
+      brief:      { model: gpt-5.6-terra }
+      strategy:   { model: gpt-5.6-terra }
+  "3":
+    label: "Balanced"        # benchmarked: ~129s / ~$0.24
+    stages:
+      generate:   { model: gpt-5.6-terra }
+      regenerate: { model: gpt-5.6-terra }
+  "4":
+    label: "Quality"         # baseline: sol everywhere (~195s / ~$0.26)
+    stages: {}
+  "5":
+    label: "Max"
+    stages:
+      generate:   { reasoning_effort: medium }
+    limits:
+      critic_fix_attempts: 2
+default_profile: "4"

@@ -154,6 +154,13 @@ export interface UsageTotals {
 
 export type VariantStatusMap = Record<AssetType, Record<string, VariantStatus>>
 
+// Quality/speed dial result persisted on the run — see src/llm.py
+// resolve_profile(). Absent on runs saved before the dial existed.
+export interface RunProfile {
+  level: string // "1".."5"
+  label: string // "Turbo" | "Fast" | "Balanced" | "Quality" | "Max"
+}
+
 export interface Run {
   run_id: string
   mode: 'live' | 'fixtures'
@@ -172,6 +179,7 @@ export interface Run {
   usage: { events: UsageEvent[]; totals: UsageTotals }
   timings: Record<string, number>
   variant_status?: VariantStatusMap
+  profile?: RunProfile
   // Present on GET /api/runs/{id} only (src/api.py get_run merges it in from
   // run_brand.json on read — never persisted inside run.json itself). null
   // when the run had no URL or brand resolution found nothing; absent on
@@ -209,6 +217,11 @@ export interface GenerateRequest {
   brief?: string
   attachment_text?: string
   live: boolean
+  // Quality/speed dial, 1 (Turbo/fastest) .. 5 (Max/highest quality).
+  // Optional — omitted/undefined resolves server-side to config/models.yml's
+  // own default_profile ("4"/Quality). Never affects the deterministic
+  // validator or the LLM quality critic, at any level.
+  quality_speed?: number
 }
 
 export interface GenerateResponse {
@@ -264,6 +277,24 @@ export interface ExportFile {
 
 export interface ExportResponse {
   files: ExportFile[]
+}
+
+// ---------- Meta / quality-speed profiles ----------
+
+// Mirrors config/models.yml's quality_speed_profiles + default_profile —
+// fetched from GET /api/meta/quality-profiles so the slider's labels can
+// never drift from what actually drives generation. See
+// frontend/src/api/qualityProfiles.ts for the hardcoded fallback used only
+// if that request fails (labels mirrored from the yml, kept in a comment
+// there).
+export interface QualityProfileLevel {
+  level: string // "1".."5"
+  label: string
+}
+
+export interface QualityProfilesResponse {
+  levels: QualityProfileLevel[]
+  default_level: string
 }
 
 // ---------- Meta / how it works ----------
@@ -332,4 +363,5 @@ export interface Api {
   getAudit(runId: string): Promise<AuditEntry[]>
   getHowItWorks(): Promise<HowItWorks>
   uploadOnePager(file: File, opts: { live: boolean }): Promise<UploadOnePagerResponse>
+  getQualityProfiles(): Promise<QualityProfilesResponse>
 }

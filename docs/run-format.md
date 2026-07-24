@@ -29,8 +29,9 @@ runs/20260723-183525/
 | `assets` | AssetRecord[] | The four assets, in order: google_rsa, linkedin, nurture_email, lp_hero. |
 | `usage` | object | `events[]` (one per LLM call: stage, asset, model, usage tokens, duration_s) and `totals` (input/output/total tokens + `cost_usd_estimate`). |
 | `timings` | object | Seconds per stage/asset. |
+| `profile` | object | The quality/speed dial actually applied: `{level, label}` — `level` is `"1"`..`"5"`, `label` one of `Turbo`/`Fast`/`Balanced`/`Quality`/`Max` (`config/models.yml` → `quality_speed_profiles`). Set by `src/pipeline.py` from `llm.resolve_profile()`; unaffected by (and never overrides) the `critic`/`kb_build` stages. |
 
-Runs created before `out_of_base` / `source_url` / `short_brief` existed simply lack those keys — absence reads as `false` / empty.
+Runs created before `out_of_base` / `source_url` / `short_brief` / `profile` existed simply lack those keys — absence reads as `false` / empty / no-dial-applied (equivalent to the default profile, "4"/Quality).
 
 ## AssetRecord
 

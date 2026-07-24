@@ -17,9 +17,9 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from . import contextdev, export, generate, pipeline
+from . import contextdev, export, generate, llm, pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIST = ROOT / "frontend" / "dist"
@@ -248,6 +248,11 @@ class GenerateBody(BaseModel):
     brief: str | None = None
     attachment_text: str | None = None
     live: bool = False
+    # Quality/speed dial, 1 (Turbo/fastest) .. 5 (Max/highest quality).
+    # Optional — None resolves to config/models.yml's own default_profile
+    # ("4"/Quality). Never touches the critic or kb_build stages, at any
+    # level (see src/llm.py resolve_profile / PROTECTED_STAGES).
+    quality_speed: int | None = Field(default=None, ge=1, le=5)
 
 
 class ReviewItem(BaseModel):
@@ -343,7 +348,8 @@ def generate_campaign(body: GenerateBody) -> dict:
     def worker() -> None:
         try:
             run_dir = pipeline.run_pipeline(live=body.live, url=url, brief=brief_text,
-                                            attachment_text=attachment_text, on_stage=on_stage)
+                                            attachment_text=attachment_text, on_stage=on_stage,
+                                            profile=body.quality_speed)
             run_data = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
             totals = run_data.get("usage", {}).get("totals", {})
             with _progress_lock:
@@ -415,6 +421,9 @@ def review_run(run_id: str, body: ReviewBody) -> dict:
     overrides = _run_overrides(run, run_id)
     brief, strategy = run["brief"], run["strategy"]
     variant_status: dict = run.get("variant_status", {})
+    # Regeneration keeps the run's own quality/speed profile — the level the
+    # operator originally picked for this campaign, not the current default.
+    run_profile = (run.get("profile") or {}).get("level")
 
     by_asset: dict[str, list[ReviewItem]] = {}
     for item in body.items:
@@ -448,7 +457,8 @@ def review_run(run_id: str, body: ReviewBody) -> dict:
             feedback_text = "\n".join(feedback_lines)
             record, _events = generate.regenerate_with_feedback(
                 run["assets"][idx], feedback_text, brief, strategy,
-                audit=lambda event: pipeline.append_audit(run_dir, event), overrides=overrides)
+                audit=lambda event: pipeline.append_audit(run_dir, event), overrides=overrides,
+                profile=run_profile)
             run["assets"][idx] = record.model_dump()
             regenerated.append(asset_type)
             # RESET (item 5): new content invalidates every old variant label
@@ -553,6 +563,22 @@ and this pipeline: see `agent/PLAYBOOK.md` at the repo root."""
 
 PROMPT_ORDER = ["brief.md", "strategy.md", "google_rsa.md", "linkedin.md",
                "nurture_email.md", "lp_hero.md", "regenerate.md"]
+
+
+@app.get("/api/meta/quality-profiles")
+def quality_profiles() -> dict:
+    """Quality/speed dial options for the frontend slider — sourced live from
+    config/models.yml (quality_speed_profiles + default_profile) rather than
+    duplicated in code, so the slider's labels can never drift from the
+    config that actually drives generation."""
+    config = llm._models_config()
+    profiles = config.get("quality_speed_profiles", {}) or {}
+    levels = sorted(profiles, key=int)
+    return {
+        "levels": [{"level": level, "label": profiles[level].get("label", level)}
+                   for level in levels],
+        "default_level": str(config.get("default_profile", "4")),
+    }
 
 
 @app.get("/api/meta/how-it-works")

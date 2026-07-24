@@ -149,4 +149,45 @@
   .measure {
     max-width: 75ch;
   }
+
+  /* Quality/speed dial — HomeScreen's QualitySpeedSlider. A native range
+   * input restyled to read as a discrete 5-stop control (thumb snaps via
+   * step=1), matching the violet accent already used on the Live-extraction
+   * toggle just above it. */
+  .qs-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-bg-raised-2);
+    outline: none;
+  }
+  .qs-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    border: 2px solid var(--color-text);
+    cursor: pointer;
+    transition: transform 150ms ease-out;
+  }
+  .qs-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+  .qs-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    border: 2px solid var(--color-text);
+    cursor: pointer;
+  }
+  .qs-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-bg-raised-2);
+  }
 }

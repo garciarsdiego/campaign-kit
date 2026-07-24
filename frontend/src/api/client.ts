@@ -9,6 +9,7 @@ import {
   type GenerateResponse,
   type HowItWorks,
   type ProgressResponse,
+  type QualityProfilesResponse,
   type ReviewRequest,
   type ReviewResponse,
   type Run,
@@ -87,6 +88,8 @@ export const client: Api = {
   getAudit: (runId) => request<AuditEntry[]>(`/runs/${encodeURIComponent(runId)}/audit`),
 
   getHowItWorks: () => request<HowItWorks>('/meta/how-it-works'),
+
+  getQualityProfiles: () => request<QualityProfilesResponse>('/meta/quality-profiles'),
 
   uploadOnePager: async (file, opts) => {
     const form = new FormData()

@@ -28,7 +28,15 @@ and want to see it work, or want the real transcripts that prove it does.
    channels? hard constraints? Say "defaults" and it fills in: offer = AI
    Readiness Assessment, audience = enterprise decision-maker (CLO, VP
    People/L&D, Head of AI Transformation; 250+ employees), channels = LinkedIn
-   + Google Search + email + LP hero.
+   + Google Search + email + LP hero. It also offers the **quality×speed
+   dial** (1–5, default 4): on the web app / headless pipeline this picks a
+   generation-model profile from `config/models.yml`'s
+   `quality_speed_profiles` (1=Turbo/fastest .. 5=Max/highest quality, `--
+   profile` on the CLI or `quality_speed` on `POST /api/generate`); on chat
+   surfaces where the host model IS the engine, the same 1–5 scale instead
+   sets how many self-critique/revise passes the agent gives its own draft.
+   Either way, the deterministic validator and the LLM quality critic never
+   change — the dial only ever trades speed for polish, never for trust.
 3. **Scope back** — one short paragraph stating exactly what will be produced
    and which rules apply (evidence-only claims, no pricing, one CTA per
    asset), before anything is generated.

@@ -21,6 +21,7 @@ import {
   type InputKind,
   type ProgressResponse,
   type ProgressStage,
+  type QualityProfilesResponse,
   type ReviewRequest,
   type ReviewResponse,
   type Run,
@@ -30,6 +31,7 @@ import {
   type ValidationIssue,
   type VariantStatusMap,
 } from './types'
+import { FALLBACK_QUALITY_PROFILES } from './qualityProfiles'
 import {
   SEED_RUN,
   SEED_AUDIT,
@@ -190,6 +192,12 @@ function totalDurationMs(expectsReadingPage: boolean): number {
 
 // ---------- in-memory store ----------
 
+function profileForLevel(level: number | undefined): Run['profile'] {
+  const resolved = String(level ?? FALLBACK_QUALITY_PROFILES.default_level)
+  const row = FALLBACK_QUALITY_PROFILES.levels.find((l) => l.level === resolved)
+  return row ? { level: row.level, label: row.label } : undefined
+}
+
 function buildRunFromSeed(
   runId: string,
   sourceUrl: string | null,
@@ -197,6 +205,7 @@ function buildRunFromSeed(
   mode: 'live' | 'fixtures',
   shortBrief: string,
   kind?: InputKind,
+  qualitySpeed?: number,
 ): Run {
   const run = clone(SEED_RUN)
   run.run_id = runId
@@ -207,6 +216,7 @@ function buildRunFromSeed(
   run.input_kind = kind
   run.started = new Date().toISOString()
   run.variant_status = undefined
+  run.profile = profileForLevel(qualitySpeed)
   return run
 }
 
@@ -368,6 +378,7 @@ export const mock: Api = {
       req.live ? 'live' : 'fixtures',
       briefText ?? '',
       kind,
+      req.quality_speed,
     )
     runsById.set(runId, run)
     auditByRunId.set(runId, buildSyntheticAudit(run))
@@ -569,6 +580,11 @@ export const mock: Api = {
       brand_yaml: MOCK_BRAND_YAML,
       kb_claims: MOCK_KB_CLAIMS,
     }
+  },
+
+  async getQualityProfiles(): Promise<QualityProfilesResponse> {
+    await delay(50)
+    return clone(FALLBACK_QUALITY_PROFILES)
   },
 
   async uploadOnePager(file, opts): Promise<UploadOnePagerResponse> {

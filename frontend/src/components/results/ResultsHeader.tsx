@@ -47,6 +47,7 @@ export function ResultsHeader({
           <Chip tone={run.mode === 'live' ? 'primary' : 'neutral'}>
             {run.mode === 'live' ? 'Live' : 'Cached'}
           </Chip>
+          {run.profile && <Chip tone="neutral">{run.profile.label}</Chip>}
         </div>
       </div>
 
