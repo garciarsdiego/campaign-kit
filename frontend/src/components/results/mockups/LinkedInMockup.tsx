@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import type { LinkedInVariant } from '../../../api'
 import { Chip } from '../../common/Chip'
-import { Logo } from '../../common/Logo'
+import { BrandMark } from '../../common/BrandMark'
+import type { RunBrand } from '../../../lib/format'
 import { foldEndsCleanly, truncateAtFold } from '../../../lib/limits'
 
 interface LinkedInMockupProps {
   variant: LinkedInVariant
   domain: string
+  brand: RunBrand
 }
 
-export function LinkedInMockup({ variant, domain }: LinkedInMockupProps) {
+export function LinkedInMockup({ variant, domain, brand }: LinkedInMockupProps) {
   const [expanded, setExpanded] = useState(false)
   const { visible, hasMore } = truncateAtFold(variant.intro_text)
   const cleanFold = foldEndsCleanly(variant.intro_text)
@@ -18,11 +20,9 @@ export function LinkedInMockup({ variant, domain }: LinkedInMockupProps) {
     <div className="overflow-hidden rounded-xl border border-border-strong bg-bg-inset">
       <div className="flex items-start justify-between px-4 pt-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-bg-raised-2">
-            <Logo size={26} />
-          </span>
+          <BrandMark brand={brand} size={40} logoSize={26} />
           <div>
-            <p className="text-sm font-semibold text-text">Nebius Academy</p>
+            <p className="text-sm font-semibold text-text">{brand.name}</p>
             <p className="text-xs text-text-faint">Promoted</p>
           </div>
         </div>
@@ -59,7 +59,7 @@ export function LinkedInMockup({ variant, domain }: LinkedInMockupProps) {
       </div>
 
       <div className="flex h-36 items-center justify-center bg-gradient-to-br from-secondary-dark via-primary to-secondary-light">
-        <Logo size={40} />
+        <BrandMark brand={brand} size={40} />
       </div>
 
       <div className="flex items-center justify-between gap-3 px-4 py-3">

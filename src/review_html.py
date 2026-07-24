@@ -55,6 +55,23 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 RUN_ID_RE = re.compile(r"^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$")
 FOLD_SENTENCE_RE = re.compile(r"[.!?]")
 
+# Base-run advertiser identity (unchanged from before the out-of-base fix).
+BASE_BRAND_NAME = "Nebius Academy"
+BASE_EMAIL = "academy@nebius.com"
+
+# Out-of-base, brief-only fallback (no source_url, no scraped page — nothing
+# to derive a name or domain from). CompanyKB (src/schemas.py) never carries
+# a company/brand-name field, only positioning/products/claims, so this is
+# not a "last resort" — it's the only path when there's no URL at all.
+FALLBACK_OOB_NAME = "Your brand"
+FALLBACK_OOB_DOMAIN = "your-brand.com"
+
+# ccTLDs where the registrable label sits one level deeper (globalbot.com.br
+# -> "globalbot", not "com"). Extend if new fixtures need it.
+TWO_PART_TLDS = {
+    "co.uk", "com.br", "com.au", "co.jp", "com.mx", "co.nz", "com.co", "co.in", "co.za",
+}
+
 
 # ---------- small formatting helpers (mirror frontend/src/lib/format.ts + limits.ts) ----------
 
@@ -90,6 +107,52 @@ def _extract_domain(url: str | None) -> str:
     except ValueError:
         pass
     return url.removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]
+
+
+def _brand_name_from_domain(domain: str) -> str:
+    """Best-effort advertiser display name derived from a bare domain, e.g.
+    "globalbot.com.br" -> "Globalbot", "tripleten.com" -> "Tripleten". There is
+    no company/brand-name field anywhere in CompanyKB (src/schemas.py) — the
+    domain is genuinely all an out-of-base run has to name its advertiser."""
+    parts = [p for p in domain.split(".") if p]
+    if len(parts) >= 3 and ".".join(parts[-2:]) in TWO_PART_TLDS:
+        parts = parts[:-2]
+    elif len(parts) >= 2:
+        parts = parts[:-1]
+    label = parts[-1] if parts else domain
+    words = [w for w in re.split(r"[-_]+", label) if w]
+    if not words:
+        return domain
+    return " ".join(w[0].upper() + w[1:] for w in words)
+
+
+class RunBrand:
+    """Resolved advertiser identity for one run's mockups (Google/LinkedIn/
+    email). Mirrors frontend/src/lib/format.ts resolveRunBrand()."""
+
+    __slots__ = ("name", "domain", "email", "initial", "is_base")
+
+    def __init__(self, name: str, domain: str, email: str, is_base: bool):
+        self.name = name
+        self.domain = domain
+        self.email = email
+        self.is_base = is_base
+        self.initial = (name.strip()[:1] or domain[:1] or "?").upper()
+
+
+def _resolve_run_brand(source_url: str | None, out_of_base: bool) -> RunBrand:
+    """The advertiser shown in mockups must always be the run's own brand,
+    never the Nebius Academy base brand, once out_of_base is true (the bug:
+    an out-of-base run's mockups showed "Nebius Academy" + its logo as the
+    advertiser regardless of which brand the run was actually about)."""
+    if not out_of_base:
+        return RunBrand(BASE_BRAND_NAME, NO_SOURCE_DOMAIN, BASE_EMAIL, is_base=True)
+    if source_url:
+        domain = _extract_domain(source_url)
+        name = _brand_name_from_domain(domain)
+        return RunBrand(name, domain, f"contato@{domain}", is_base=False)
+    return RunBrand(FALLBACK_OOB_NAME, FALLBACK_OOB_DOMAIN,
+                    f"contato@{FALLBACK_OOB_DOMAIN}", is_base=False)
 
 
 def _format_run_timestamp(run_id: str) -> str:
@@ -162,9 +225,21 @@ def _logo_icon(size: int, circle: int | None = None) -> str:
     return f'<span class="badge-circle" style="width:{circle}px;height:{circle}px">{inner}</span>'
 
 
+def _brand_mark(brand: "RunBrand", size: int, circle: int | None = None) -> str:
+    """Advertiser avatar mark: the real Nebius Academy logo for base runs;
+    a plain initial square on a neutral background for every out-of-base
+    run, so the run's own brand never gets shown wearing Nebius' logo."""
+    if brand.is_base:
+        return _logo_icon(size, circle=circle)
+    box = circle if circle is not None else size
+    font_size = max(11, round(box * 0.46))
+    return (f'<span class="badge-initial" style="width:{box}px;height:{box}px;'
+           f'font-size:{font_size}px">{_esc(brand.initial)}</span>')
+
+
 # ---------- per-asset mockups (mirror frontend/src/components/results/mockups/*.tsx) ----------
 
-def _google_mockup(variant: dict, domain: str) -> str:
+def _google_mockup(variant: dict, domain: str, brand: "RunBrand") -> str:
     headline1 = variant["hook_headlines"][0]
     headline2 = variant["cta_headlines"][0]
     description = variant["descriptions"][0]
@@ -183,8 +258,8 @@ def _google_mockup(variant: dict, domain: str) -> str:
 
     return f'''<div class="mockup mockup-google">
   <div class="g-top">
-    {_logo_icon(16, circle=24)}
-    <span class="g-brand">Nebius Academy</span>
+    {_brand_mark(brand, 16, circle=24)}
+    <span class="g-brand">{_esc(brand.name)}</span>
     <span class="g-badge">Sponsored</span>
   </div>
   <p class="g-breadcrumb">{_esc(domain)} &rsaquo; {_esc(path)}</p>
@@ -197,7 +272,7 @@ def _google_mockup(variant: dict, domain: str) -> str:
 </div>'''
 
 
-def _linkedin_mockup(variant: dict, domain: str) -> str:
+def _linkedin_mockup(variant: dict, domain: str, brand: "RunBrand") -> str:
     intro = variant["intro_text"]
     fold_at = 150
     has_more = len(intro) > fold_at
@@ -218,12 +293,12 @@ def _linkedin_mockup(variant: dict, domain: str) -> str:
 
     return f'''<div class="mockup mockup-linkedin">
   <div class="li-top">
-    {_logo_icon(26, circle=40)}
-    <div class="li-id"><p class="li-name">Nebius Academy</p><p class="li-sub">Promoted</p></div>
+    {_brand_mark(brand, 26, circle=40)}
+    <div class="li-id"><p class="li-name">{_esc(brand.name)}</p><p class="li-sub">Promoted</p></div>
     <span class="chip chip-{fold_tone}">{fold_text}</span>
   </div>
   <p class="li-intro">{intro_html}</p>
-  <div class="li-hero">{_logo_icon(40)}</div>
+  <div class="li-hero">{_brand_mark(brand, 40)}</div>
   <div class="li-footer">
     <div class="li-footer-text"><p class="li-domain">{_esc(domain)}</p><p class="li-headline">{_esc(variant["headline"])}</p></div>
     <span class="li-cta">{_esc(variant["cta_label"])}</span>
@@ -231,14 +306,14 @@ def _linkedin_mockup(variant: dict, domain: str) -> str:
 </div>'''
 
 
-def _email_mockup(content: dict) -> str:
+def _email_mockup(content: dict, brand: "RunBrand") -> str:
     body_html = _render_paragraphs(content["body_markdown"])
     return f'''<div class="mockup mockup-email">
   <div class="email-toolbar"><span class="email-dot"></span><span class="email-dot"></span><span class="email-dot"></span></div>
   <div class="email-sender">
-    {_logo_icon(22, circle=36)}
+    {_brand_mark(brand, 22, circle=36)}
     <div class="email-sender-text">
-      <p class="email-from">Nebius Academy <span class="faint">&lt;academy@nebius.com&gt;</span></p>
+      <p class="email-from">{_esc(brand.name)} <span class="faint">&lt;{_esc(brand.email)}&gt;</span></p>
       <p class="email-to">to me</p>
     </div>
     <span class="email-when">Today</span>
@@ -251,7 +326,7 @@ def _email_mockup(content: dict) -> str:
     {body_html}
     <div class="email-cta-wrap"><span class="email-cta">{_esc(content["cta_label"])}</span></div>
   </div>
-  <div class="email-footer">Nebius Academy &middot; Sent because you subscribed to product updates &middot; <span class="underline">Unsubscribe</span></div>
+  <div class="email-footer">{_esc(brand.name)} &middot; Sent because you subscribed to product updates &middot; <span class="underline">Unsubscribe</span></div>
 </div>'''
 
 
@@ -299,25 +374,25 @@ def _variant_control(asset_type: str, variant_index: int | None, label: str,
 </div>'''
 
 
-def _asset_variants_html(record: dict, domain: str, persisted: dict) -> str:
+def _asset_variants_html(record: dict, domain: str, persisted: dict, brand: "RunBrand") -> str:
     asset_type = record["type"]
     content = record["content"]
 
     if asset_type == "google_rsa":
         return "".join(
             _variant_control(asset_type, i, f"Variant {i + 1}",
-                            _google_mockup(v, domain), persisted.get(str(i)))
+                            _google_mockup(v, domain, brand), persisted.get(str(i)))
             for i, v in enumerate(content["variants"]))
 
     if asset_type == "linkedin":
         return "".join(
             _variant_control(asset_type, i, f"Variant {i + 1}",
-                            _linkedin_mockup(v, domain), persisted.get(str(i)))
+                            _linkedin_mockup(v, domain, brand), persisted.get(str(i)))
             for i, v in enumerate(content["variants"]))
 
     if asset_type == "nurture_email":
         return _variant_control(asset_type, None, "Touch 1",
-                                _email_mockup(content), persisted.get("asset"))
+                                _email_mockup(content, brand), persisted.get("asset"))
 
     # lp_hero
     return "".join(
@@ -334,7 +409,7 @@ def _issue_row(issue: dict) -> str:
            f'<span class="faint">@ {_esc(issue["location"])}</span> &mdash; {_esc(issue["message"])}</li>')
 
 
-def _asset_section(record: dict, domain: str, persisted: dict) -> str:
+def _asset_section(record: dict, domain: str, persisted: dict, brand: "RunBrand") -> str:
     asset_type = record["type"]
     status = record["status"]
     issues = record.get("issues") or []
@@ -355,7 +430,7 @@ def _asset_section(record: dict, domain: str, persisted: dict) -> str:
                       f'{"" if warn_count == 1 else "s"}</summary>'
                       f'<ul class="needs-edit-list">{rows}</ul></details>')
 
-    variants_html = _asset_variants_html(record, domain, persisted)
+    variants_html = _asset_variants_html(record, domain, persisted, brand)
 
     return f'''<section class="asset-section" id="asset-{asset_type}">
   <div class="asset-head">
@@ -421,6 +496,16 @@ a { color: inherit; }
   flex-shrink: 0;
   border-radius: 9999px;
   background: var(--bg-raised-2);
+}
+.badge-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: var(--bg-raised-2);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .chip {
@@ -761,8 +846,14 @@ updateExportCount();
 
 def build_html(run: dict) -> str:
     run_id = run.get("run_id", "unknown")
-    domain = _extract_domain(run.get("source_url"))
-    label = _format_run_label(run_id, run.get("source_url"), bool(run.get("out_of_base")))
+    out_of_base = bool(run.get("out_of_base"))
+    source_url = run.get("source_url")
+    brand = _resolve_run_brand(source_url, out_of_base)
+    # The breadcrumb/footer domain always follows the run's own brand once
+    # out_of_base is true — never the Nebius base domain (_extract_domain's
+    # fallback exists for the base-run "no source_url" case only).
+    domain = brand.domain if out_of_base else _extract_domain(source_url)
+    label = _format_run_label(run_id, source_url, out_of_base)
     is_live = run.get("mode") == "live"
     variant_status_map = run.get("variant_status") or {}
 
@@ -773,7 +864,7 @@ def build_html(run: dict) -> str:
         if record is None:
             continue
         persisted = variant_status_map.get(asset_type, {})
-        sections.append(_asset_section(record, domain, persisted))
+        sections.append(_asset_section(record, domain, persisted, brand))
 
     out_of_base_badge = ('<span class="chip chip-warning">OUT-OF-BASE</span>'
                         if run.get("out_of_base") else "")

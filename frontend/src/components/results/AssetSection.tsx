@@ -7,7 +7,7 @@ import type {
   LPHeroContent,
   VariantStatus,
 } from '../../api'
-import { assetLabel, assetStatusLabel } from '../../lib/format'
+import { assetLabel, assetStatusLabel, type RunBrand } from '../../lib/format'
 import { Chip } from '../common/Chip'
 import { Button } from '../common/Button'
 import { Spinner } from '../common/Spinner'
@@ -33,6 +33,7 @@ const STATUS_TONE = {
 interface AssetSectionProps {
   record: AssetRecord
   domain: string
+  brand: RunBrand
   statusMap: Record<string, VariantStatus> | undefined
   draftMap: Record<string, DraftEntry>
   onDraftChange: (variantKey: string, next: DraftEntry) => void
@@ -45,6 +46,7 @@ interface AssetSectionProps {
 export function AssetSection({
   record,
   domain,
+  brand,
   statusMap,
   draftMap,
   onDraftChange,
@@ -130,6 +132,7 @@ export function AssetSection({
       <AssetVariants
         record={record}
         domain={domain}
+        brand={brand}
         statusMap={statusMap}
         draftMap={draftMap}
         onDraftChange={onDraftChange}
@@ -144,6 +147,7 @@ export function AssetSection({
 function AssetVariants({
   record,
   domain,
+  brand,
   statusMap,
   draftMap,
   onDraftChange,
@@ -164,7 +168,7 @@ function AssetVariants({
             onChange={(next) => onDraftChange(String(i), next)}
             forceShowComment={forceShowComment}
           >
-            <GoogleMockup variant={variant} domain={domain} />
+            <GoogleMockup variant={variant} domain={domain} brand={brand} />
           </VariantReviewControl>
         ))}
       </div>
@@ -184,7 +188,7 @@ function AssetVariants({
             onChange={(next) => onDraftChange(String(i), next)}
             forceShowComment={forceShowComment}
           >
-            <LinkedInMockup variant={variant} domain={domain} />
+            <LinkedInMockup variant={variant} domain={domain} brand={brand} />
           </VariantReviewControl>
         ))}
       </div>
@@ -202,7 +206,7 @@ function AssetVariants({
           onChange={(next) => onDraftChange('asset', next)}
           forceShowComment={forceShowComment}
         >
-          <EmailMockup content={content} />
+          <EmailMockup content={content} brand={brand} />
         </VariantReviewControl>
       </div>
     )

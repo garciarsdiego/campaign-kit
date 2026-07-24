@@ -18,6 +18,8 @@ RUNS_DIR = ROOT / "runs"
 
 CLEAN_RUN = "20260723-183525"          # 4 assets, no needs_human_edit
 NEEDS_EDIT_RUN = "20260723-215119"     # google_rsa needs_human_edit, 1 error
+OOB_RUN = "20260723-222750"            # out_of_base, source_url=globalbot.com.br
+OOB_BRIEF_ONLY_RUN = "20260723-212914"  # out_of_base, source_url=None
 
 
 def _copy_run(tmp_path: Path, run_id: str) -> Path:
@@ -35,6 +37,16 @@ def clean_run_dir(tmp_path):
 @pytest.fixture
 def needs_edit_run_dir(tmp_path):
     return _copy_run(tmp_path, NEEDS_EDIT_RUN)
+
+
+@pytest.fixture
+def oob_run_dir(tmp_path):
+    return _copy_run(tmp_path, OOB_RUN)
+
+
+@pytest.fixture
+def oob_brief_only_run_dir(tmp_path):
+    return _copy_run(tmp_path, OOB_BRIEF_ONLY_RUN)
 
 
 def _run_json(run_dir: Path) -> dict:
@@ -152,6 +164,82 @@ def test_clean_run_has_no_needs_edit_box(clean_run_dir):
     assert all(a["status"] != "needs_human_edit" for a in run["assets"])
     html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
     assert '<div class="needs-edit-box">' not in html_text
+
+
+# ---------- out-of-base advertiser identity (the "Nebius Academy mockup on
+# another brand's run" bug) ----------
+
+def test_base_run_still_shows_nebius_as_advertiser(clean_run_dir):
+    run = _run_json(clean_run_dir)
+    assert run.get("out_of_base") is not True
+    html_text = review_html.render(clean_run_dir).read_text(encoding="utf-8")
+    assert "Nebius Academy" in html_text
+    assert 'g-brand">Nebius Academy' in html_text
+    assert 'li-name">Nebius Academy' in html_text
+
+
+def test_out_of_base_run_shows_its_own_brand_not_nebius(oob_run_dir):
+    run = _run_json(oob_run_dir)
+    assert run.get("out_of_base") is True
+    assert run.get("source_url") == "https://globalbot.com.br/"
+
+    html_text = review_html.render(oob_run_dir).read_text(encoding="utf-8")
+
+    # The whole point of the fix: no trace of the base brand anywhere in the
+    # advertiser-identity surfaces of the mockups.
+    assert "Nebius" not in html_text
+
+    assert 'g-brand">Globalbot' in html_text
+    assert 'li-name">Globalbot' in html_text
+    assert "contato@globalbot.com.br" in html_text
+    assert "globalbot.com.br" in html_text  # breadcrumb / footer domain
+
+    # Avatar must be a plain initial square, never the Nebius logo image.
+    assert 'badge-initial" style="width:24px;height:24px' in html_text
+    assert html_text.count("data:image/png;base64,") == 1  # logo still embedded once (CSS var), just unused by badges
+
+
+def test_out_of_base_brief_only_run_falls_back_to_your_brand(oob_brief_only_run_dir):
+    run = _run_json(oob_brief_only_run_dir)
+    assert run.get("out_of_base") is True
+    assert run.get("source_url") is None
+
+    html_text = review_html.render(oob_brief_only_run_dir).read_text(encoding="utf-8")
+    assert "Nebius" not in html_text
+    assert 'g-brand">Your brand' in html_text
+    assert 'li-name">Your brand' in html_text
+    assert "contato@your-brand.com" in html_text
+
+
+def test_resolve_run_brand_base_run():
+    brand = review_html._resolve_run_brand("https://academy.nebius.com/business", False)
+    assert brand.name == "Nebius Academy"
+    assert brand.is_base is True
+
+
+def test_resolve_run_brand_out_of_base_with_url():
+    brand = review_html._resolve_run_brand("https://globalbot.com.br/", True)
+    assert brand.name == "Globalbot"
+    assert brand.domain == "globalbot.com.br"
+    assert brand.email == "contato@globalbot.com.br"
+    assert brand.initial == "G"
+    assert brand.is_base is False
+
+
+def test_resolve_run_brand_out_of_base_brief_only():
+    brand = review_html._resolve_run_brand(None, True)
+    assert brand.name == "Your brand"
+    assert brand.domain == "your-brand.com"
+    assert brand.is_base is False
+
+
+@pytest.mark.parametrize("domain,expected", [
+    ("globalbot.com.br", "Globalbot"),
+    ("tripleten.com", "Tripleten"),
+    ("acme-robotics.io", "Acme Robotics"),
+])
+def test_brand_name_from_domain(domain, expected):
+    assert review_html._brand_name_from_domain(domain) == expected
 
 
 # ---------- helper functions (pure, no filesystem) ----------

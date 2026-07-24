@@ -8,7 +8,7 @@ import {
   type ExportFile,
   type Run,
 } from '../../api'
-import { extractDomain } from '../../lib/format'
+import { extractDomain, resolveRunBrand } from '../../lib/format'
 import { unapprovedAssets } from '../../lib/exportKit'
 import { ResultsHeader } from './ResultsHeader'
 import { AssetSection } from './AssetSection'
@@ -61,7 +61,8 @@ export function ResultsScreen({ run, onRunUpdate, onNewCampaign }: ResultsScreen
     return () => window.clearTimeout(t)
   }, [banner])
 
-  const domain = run.source_url ? extractDomain(run.source_url) : 'academy.nebius.com'
+  const brand = resolveRunBrand(run.source_url, run.out_of_base)
+  const domain = run.out_of_base ? brand.domain : run.source_url ? extractDomain(run.source_url) : 'academy.nebius.com'
   const missingAssets = unapprovedAssets(run)
   const changeCount = ASSET_ORDER.reduce(
     (sum, type) => sum + Object.values(draft[type]).filter(isActionable).length,
@@ -182,6 +183,7 @@ export function ResultsScreen({ run, onRunUpdate, onNewCampaign }: ResultsScreen
             key={record.id}
             record={record}
             domain={domain}
+            brand={brand}
             statusMap={run.variant_status?.[record.type]}
             draftMap={draft[record.type]}
             onDraftChange={(variantKey, next) => handleDraftChange(record.type, variantKey, next)}

@@ -2,16 +2,18 @@ import { useState } from 'react'
 import type { GoogleRSAVariant } from '../../../api'
 import { Chip } from '../../common/Chip'
 import { LIMITS, levelForCount } from '../../../lib/limits'
-import { Logo } from '../../common/Logo'
+import { BrandMark } from '../../common/BrandMark'
+import type { RunBrand } from '../../../lib/format'
 
 interface GoogleMockupProps {
   variant: GoogleRSAVariant
   domain: string
+  brand: RunBrand
 }
 
 const LEVEL_TONE = { ok: 'neutral', warn: 'warning', error: 'danger' } as const
 
-export function GoogleMockup({ variant, domain }: GoogleMockupProps) {
+export function GoogleMockup({ variant, domain, brand }: GoogleMockupProps) {
   const [expanded, setExpanded] = useState(false)
   const headline1 = variant.hook_headlines[0]
   const headline2 = variant.cta_headlines[0]
@@ -21,10 +23,8 @@ export function GoogleMockup({ variant, domain }: GoogleMockupProps) {
   return (
     <div className="rounded-xl border border-border-strong bg-bg-inset p-4">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-bg-raised-2">
-          <Logo size={16} />
-        </span>
-        <span className="text-sm text-text">Nebius Academy</span>
+        <BrandMark brand={brand} size={24} logoSize={16} />
+        <span className="text-sm text-text">{brand.name}</span>
         <span className="rounded-[3px] border border-text-faint/50 px-1 text-[0.6875rem] font-medium text-text-faint">
           Ad
         </span>

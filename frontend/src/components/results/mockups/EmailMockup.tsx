@@ -1,8 +1,9 @@
 import type { NurtureEmailContent } from '../../../api'
-import { Logo } from '../../common/Logo'
+import { BrandMark } from '../../common/BrandMark'
+import type { RunBrand } from '../../../lib/format'
 import { renderParagraphs } from '../../../lib/inlineMarkdown'
 
-export function EmailMockup({ content }: { content: NurtureEmailContent }) {
+export function EmailMockup({ content, brand }: { content: NurtureEmailContent; brand: RunBrand }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border-strong bg-bg-inset">
       {/* Toolbar */}
@@ -17,12 +18,10 @@ export function EmailMockup({ content }: { content: NurtureEmailContent }) {
 
       {/* Sender */}
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-bg-raised-2">
-          <Logo size={22} />
-        </span>
+        <BrandMark brand={brand} size={36} logoSize={22} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-text">
-            Nebius Academy <span className="text-text-faint">&lt;academy@nebius.com&gt;</span>
+            {brand.name} <span className="text-text-faint">&lt;{brand.email}&gt;</span>
           </p>
           <p className="text-xs text-text-faint">to me</p>
         </div>
@@ -47,7 +46,7 @@ export function EmailMockup({ content }: { content: NurtureEmailContent }) {
 
       {/* Footer */}
       <div className="border-t border-border px-4 py-3 text-center text-[0.6875rem] text-text-faint">
-        Nebius Academy · Sent because you subscribed to product updates ·{' '}
+        {brand.name} · Sent because you subscribed to product updates ·{' '}
         <span className="underline">Unsubscribe</span>
       </div>
     </div>

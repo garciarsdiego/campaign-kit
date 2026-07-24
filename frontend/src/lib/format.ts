@@ -47,6 +47,83 @@ export function formatRunLabel(runId: string, sourceUrl: string | null, outOfBas
   return parts.join(' · ')
 }
 
+// ---------- run advertiser identity (mockup name / domain / avatar) ----------
+//
+// The mockups (Google SERP, LinkedIn card, email window — see
+// components/results/mockups/*) must show the run's OWN brand as the
+// advertiser, never the Nebius Academy base brand, once a run is
+// out_of_base. There is no company/brand-name field anywhere in the backend
+// KB (src/schemas.py CompanyKB only has positioning/products/claims), so an
+// out-of-base run's display name is derived from its source_url domain —
+// the only thing it actually has.
+
+const BASE_BRAND_NAME = 'Nebius Academy'
+const BASE_DOMAIN = 'academy.nebius.com'
+const BASE_EMAIL = 'academy@nebius.com'
+
+// Brief/file-only out-of-base runs (no source_url at all) have nothing to
+// derive a name or domain from.
+const FALLBACK_OOB_NAME = 'Your brand'
+const FALLBACK_OOB_DOMAIN = 'your-brand.com'
+
+// ccTLDs where the registrable label sits one level deeper than usual
+// (globalbot.com.br -> "globalbot", not "com"). Extend as needed.
+const TWO_PART_TLDS = new Set([
+  'co.uk', 'com.br', 'com.au', 'co.jp', 'com.mx', 'co.nz', 'com.co', 'co.in', 'co.za',
+])
+
+function stripTld(domain: string): string {
+  const parts = domain.split('.').filter(Boolean)
+  if (parts.length <= 1) return domain
+  const lastTwo = parts.slice(-2).join('.')
+  if (parts.length >= 3 && TWO_PART_TLDS.has(lastTwo)) return parts.slice(0, -2).join('.')
+  return parts.slice(0, -1).join('.')
+}
+
+/** Best-effort advertiser display name derived from a bare domain, e.g.
+ * "globalbot.com.br" -> "Globalbot", "acme-robotics.io" -> "Acme Robotics". */
+export function brandNameFromDomain(domain: string): string {
+  const stripped = stripTld(domain)
+  const label = stripped.split('.').filter(Boolean).pop() || stripped
+  const words = label.split(/[-_]+/).filter(Boolean)
+  if (words.length === 0) return domain
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+}
+
+export interface RunBrand {
+  name: string
+  domain: string
+  email: string
+  initial: string
+  /** True only for the Nebius Academy base brand — the one case where the
+   * real logo image is the correct advertiser mark. */
+  isBase: boolean
+}
+
+export function resolveRunBrand(sourceUrl: string | null, outOfBase: boolean): RunBrand {
+  if (!outOfBase) {
+    return { name: BASE_BRAND_NAME, domain: BASE_DOMAIN, email: BASE_EMAIL, initial: 'N', isBase: true }
+  }
+  if (sourceUrl) {
+    const domain = extractDomain(sourceUrl)
+    const name = brandNameFromDomain(domain)
+    return {
+      name,
+      domain,
+      email: `contato@${domain}`,
+      initial: (name[0] || domain[0] || '?').toUpperCase(),
+      isBase: false,
+    }
+  }
+  return {
+    name: FALLBACK_OOB_NAME,
+    domain: FALLBACK_OOB_DOMAIN,
+    email: `contato@${FALLBACK_OOB_DOMAIN}`,
+    initial: 'Y',
+    isBase: false,
+  }
+}
+
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat('en-US').format(n)
 }
