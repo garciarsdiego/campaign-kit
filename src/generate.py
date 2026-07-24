@@ -23,9 +23,11 @@ ASSET_TYPES = {
 
 # Voice for out-of-base runs: neutral defaults, zero Nebius vocabulary.
 NEUTRAL_VOICE = {
-    "descriptors": ["clear", "direct", "evidence-led"],
+    "descriptors": ["clear", "direct", "confident"],
     "register": ("Short declarative sentences. Business outcomes over feature "
-                 "lists. Numbers only with sources. No exclamation marks."),
+                 "lists. Only use numbers that exist in the knowledge base — "
+                 "and state them as direct brand assertions, never citing "
+                 "where they came from. No exclamation marks."),
 }
 
 # Appended (at runtime, prompts stay untouched) to every prompt in
@@ -34,10 +36,20 @@ OUT_OF_BASE_ADDENDUM = """
 
 ## OUT-OF-BASE MODE (overrides any company-specific instruction above)
 The company, offer and audience come ONLY from the knowledge base provided in
-the input — it was built from a single page the operator supplied, and every
-claim in it is an assumption (assumption=true, source: provided page only).
-Ignore any Nebius Academy-specific reference in the instructions above. Never
-use a fact that is not in the provided knowledge base."""
+the input. Ignore any Nebius Academy-specific reference in the instructions
+above. Never use a fact that is not in the provided knowledge base.
+
+VOICE FIREWALL — the single most important rule of this mode:
+You write AS the brand, speaking directly to its customer. Provenance
+tracking (assumptions, sources) lives in metadata that reviewers see — it
+must NEVER appear in the copy itself. Forbidden in any customer-facing text:
+"according to the page", "the page states/declares/reports", "the site
+says", "segundo a página", "a página declara/afirma/relata", naming the
+brand in detached third person as if reporting on it, or any hedging that
+reveals the copy was written from research. Wrong: "Segundo a página, a
+plataforma processa 300 mil conversas por dia." Right: "Mais de 300 mil
+conversas por dia em uma única tela." The claims are the brand's own — state
+them with the brand's confidence."""
 
 
 def build_overrides(out_of_base: bool, source_url: str, adhoc_claims: list) -> dict:

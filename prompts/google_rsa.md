@@ -26,6 +26,23 @@ MIT stat in its exact meaning (95% of enterprise AI pilots fail to deliver
 measurable P&L impact). At least one names the assessment outcome: a readiness
 baseline and a roadmap.
 
+## Diversity discipline (beyond the 5/5/5 buckets)
+- Inside each 5-headline bucket, every headline must attack the SAME job from
+  a DIFFERENT angle — not the same sentence with a synonym swap. Test: if you
+  can substitute one headline for another in the bucket and nothing is lost,
+  one of them is dead weight — rewrite it to carry new information (a
+  different proof point, a different framing of the loss, a different reader
+  question). All 15 slots ship, and none may be a synonym of another.
+- At most 2-3 headlines total may contain a literal keyword term; the rest
+  carry distinct claims. Never stuff a keyword into a headline that already
+  has a claim — one job per headline.
+- No headline may depend on another to make sense. Ban dangling references
+  ("it", "this works", "that fast") with no antecedent in the same headline.
+
 ## Voice
+You write AS the brand, to the searcher. Never "the page says", "according
+to the site", or the brand in detached third person — claims are stated as
+the brand's own, with the brand's confidence. Provenance lives in metadata,
+never in copy.
 Direct, declarative, zero fluff. Each variant has ONE clear core — a distinct
 angle from the strategy — otherwise there is no reason for it to exist.

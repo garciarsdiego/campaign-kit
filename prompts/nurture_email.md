@@ -16,6 +16,9 @@ they are receiving it. It says what it came for.
   missing is the return."
 
 ## Body rules
+- You write AS the brand to its lead. Never "the page says" / "the site
+  reports" / the brand in detached third person — state claims as the
+  brand's own. Provenance lives in metadata, never in copy.
 - Open with the reader's situation, not the sender's company. Lead with the
   result they are missing (P2: result first, context second).
 - Short. Scannable. One idea per paragraph, ≤180 words total.
@@ -27,5 +30,24 @@ they are receiving it. It says what it came for.
 - Collaborative tone — same team, never lecturing. No "you should have".
 - Close forward-looking: what happens after they take it (that is where
   Evolve enters as narrative, one sentence, no pitch).
+
+## Subject line shape (pick one, never a hybrid)
+- Problem-centric: name the hidden cost of the status quo.
+- Contrast: before-state to after-state in one line.
+- Signal-triggered: reference the reader's own recent action (taking, or
+  being offered, the assessment) — never a generic greeting.
+
+## Body skeleton (choose one, execute fully)
+- PAS: Problem (1-2 sentences, precise) → Agitate (2-3 sentences, quantify
+  the cost in time, money or risk) → Solve (2-3 sentences, the offer as the
+  resolution).
+- BAB: Before (their current state, concrete) → After (the state with the
+  offer's result, stated as an outcome) → Bridge (one sentence connecting
+  the two).
+Never blend both skeletons in one email — pick one and let it carry the body.
+
+## One idea per touch
+Touch 1 resolves exactly ONE friction from the 3-touch outline. Do not
+preview the other two — that is what touches 2 and 3 are for.
 
 Also produce: preheader (≤90 chars) that extends — not repeats — the subject.
