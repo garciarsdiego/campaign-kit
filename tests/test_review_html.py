@@ -1,8 +1,18 @@
 """review_html.py regression tests — run: python -m pytest -q
 
-Renders review.html from real runs on disk (copied into tmp_path so the
-source runs/ directory is never touched) and checks the self-contained
-output: variants present, export button, the logo data-URI, zero leaked
+Renders review.html from runs built entirely in tmp_path, so the suite runs
+green in a completely fresh clone with zero dependency on the gitignored
+runs/ directory:
+
+  - clean_run_dir is a copy of the committed examples/sample-run/ (a real,
+    non-out-of-base run with 4 approved-looking assets and no
+    needs_human_edit status).
+  - needs_edit_run_dir / oob_run_dir / oob_brief_only_run_dir are synthesized
+    programmatically here, matching the AssetRecord / run.json shape from
+    docs/run-format.md — small and deterministic, exercising exactly the
+    needs_human_edit and out-of-base branches review_html.py handles.
+
+Checks: variants present, export button, the logo data-URI, zero leaked
 secrets, and that a needs_human_edit run surfaces its issues."""
 
 import json
@@ -14,39 +24,134 @@ import pytest
 from src import review_html
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS_DIR = ROOT / "runs"
-
-CLEAN_RUN = "20260723-183525"          # 4 assets, no needs_human_edit
-NEEDS_EDIT_RUN = "20260723-215119"     # google_rsa needs_human_edit, 1 error
-OOB_RUN = "20260723-222750"            # out_of_base, source_url=globalbot.com.br
-OOB_BRIEF_ONLY_RUN = "20260723-212914"  # out_of_base, source_url=None
+SAMPLE_RUN_DIR = ROOT / "examples" / "sample-run"
 
 
-def _copy_run(tmp_path: Path, run_id: str) -> Path:
-    src = RUNS_DIR / run_id
-    dst = tmp_path / run_id
-    shutil.copytree(src, dst)
-    return dst
+# ---------- synthetic run/asset builders (docs/run-format.md shape) ----------
+
+def _google_rsa_content(prefix: str) -> dict:
+    def variant(tag: str, angle: str) -> dict:
+        return {
+            "core_angle": angle,
+            "hook_headlines": [f"{prefix} {tag} Hook {i}" for i in range(1, 6)],
+            "argument_headlines": [f"{prefix} {tag} Argument {i}" for i in range(1, 6)],
+            "cta_headlines": [f"{prefix} {tag} CTA {i}" for i in range(1, 6)],
+            "descriptions": [f"{prefix} {tag} description number {i} of real substance."
+                             for i in range(1, 5)],
+            "paths": ["assess", "priority"],
+        }
+    return {"variants": [variant("A", f"{prefix} angle one"), variant("B", f"{prefix} angle two")]}
+
+
+def _linkedin_content(prefix: str) -> dict:
+    def variant(tag: str, angle: str) -> dict:
+        return {
+            "core_angle": angle,
+            "intro_text": f"{prefix} {tag} intro text making the case for the offer.",
+            "headline": f"{prefix} {tag} headline",
+            "cta_label": f"{prefix} {tag} CTA",
+        }
+    return {"variants": [variant("A", f"{prefix} angle one"), variant("B", f"{prefix} angle two")]}
+
+
+def _nurture_email_content(prefix: str) -> dict:
+    return {
+        "subject": f"{prefix} subject line",
+        "preheader": f"{prefix} preheader text",
+        "body_markdown": f"{prefix} body copy explaining the offer.",
+        "cta_label": f"{prefix} CTA",
+        "cta_url": "https://example.com/offer",
+    }
+
+
+def _lp_hero_content(prefix: str) -> dict:
+    return {"options": [
+        {"lead_type": "pain", "headline": f"{prefix} pain headline",
+         "subhead": f"{prefix} pain subhead", "cta_label": f"{prefix} CTA",
+         "cta_url": "https://example.com/offer"},
+        {"lead_type": "outcome", "headline": f"{prefix} outcome headline",
+         "subhead": f"{prefix} outcome subhead", "cta_label": f"{prefix} CTA",
+         "cta_url": "https://example.com/offer"},
+    ]}
+
+
+_ASSET_CONTENT_BUILDERS = {
+    "google_rsa": _google_rsa_content,
+    "linkedin": _linkedin_content,
+    "nurture_email": _nurture_email_content,
+    "lp_hero": _lp_hero_content,
+}
+
+
+def _asset_record(asset_type: str, prefix: str = "Test", status: str = "ready_for_review",
+                  issues: list[dict] | None = None) -> dict:
+    return {
+        "id": asset_type,
+        "type": asset_type,
+        "content": _ASSET_CONTENT_BUILDERS[asset_type](prefix),
+        "status": status,
+        "issues": issues or [],
+        "versions": [],
+        "feedback": [],
+    }
+
+
+def _write_run(tmp_path: Path, run_id: str, run: dict) -> Path:
+    run_dir = tmp_path / run_id
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
+    return run_dir
+
+
+def _make_run(run_id: str, out_of_base: bool, source_url: str | None,
+             assets: list[dict], mode: str = "fixtures") -> dict:
+    return {
+        "run_id": run_id,
+        "mode": mode,
+        "out_of_base": out_of_base,
+        "source_url": source_url,
+        "assets": assets,
+    }
 
 
 @pytest.fixture
 def clean_run_dir(tmp_path):
-    return _copy_run(tmp_path, CLEAN_RUN)
+    # examples/sample-run/ is committed: a real, non-out-of-base run with 4
+    # assets, none needs_human_edit. Copied so the committed fixture is never
+    # mutated (render() writes review.html into the run dir).
+    dst = tmp_path / "clean-run"
+    shutil.copytree(SAMPLE_RUN_DIR, dst)
+    return dst
 
 
 @pytest.fixture
 def needs_edit_run_dir(tmp_path):
-    return _copy_run(tmp_path, NEEDS_EDIT_RUN)
+    # google_rsa needs_human_edit, carrying exactly one validator error.
+    google = _asset_record(
+        "google_rsa", status="needs_human_edit",
+        issues=[{"level": "error", "rule": "headline_char_limit",
+                "message": "Hook headline exceeds 30 characters.",
+                "location": "variants[0].hook_headlines[0]"}])
+    run = _make_run("20990101-000001", out_of_base=True,
+                    source_url="https://example.com/product", assets=[google])
+    return _write_run(tmp_path, "20990101-000001", run)
 
 
 @pytest.fixture
 def oob_run_dir(tmp_path):
-    return _copy_run(tmp_path, OOB_RUN)
+    # out_of_base, source_url=globalbot.com.br
+    assets = [_asset_record(t, prefix="Globalbot") for t in _ASSET_CONTENT_BUILDERS]
+    run = _make_run("20990101-000002", out_of_base=True,
+                    source_url="https://globalbot.com.br/", assets=assets)
+    return _write_run(tmp_path, "20990101-000002", run)
 
 
 @pytest.fixture
 def oob_brief_only_run_dir(tmp_path):
-    return _copy_run(tmp_path, OOB_BRIEF_ONLY_RUN)
+    # out_of_base, source_url=None (brief/file-only run — nothing was scraped)
+    assets = [_asset_record(t, prefix="Brief") for t in _ASSET_CONTENT_BUILDERS]
+    run = _make_run("20990101-000003", out_of_base=True, source_url=None, assets=assets)
+    return _write_run(tmp_path, "20990101-000003", run)
 
 
 def _run_json(run_dir: Path) -> dict:

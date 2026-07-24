@@ -117,12 +117,19 @@ python -m src.validate --file examples/bad_asset_demo.json
 The first must be all green; the second must exit 1 with exactly 3 errors (a
 34-char headline, an "unlock the power" slop phrase, an unsourced "87%") —
 that failure is the proof the validator actually rejects bad copy instead of
-rubber-stamping it. Verified for real while writing this doc:
+rubber-stamping it. Every test in this suite is self-sufficient: nothing
+under `tests/` depends on the gitignored `runs/` directory — `test_review_html.py`
+builds its needs_human_edit / out-of-base fixtures programmatically in
+`tmp_path` and only reads the committed `examples/sample-run/` for its
+"real run" case, so this is genuinely all green on a fresh clone, not only on
+a machine with local run history. Verified for real while writing this doc:
 
 ```
 $ python -m pytest -q
-.........................                                                [100%]
-25 passed in 0.21s
+.........................................................................
+.........................................................................
+...................                                                [100%]
+125 passed, 1 warning in 1.4s
 
 $ python -m src.validate --file examples/bad_asset_demo.json
 [google_rsa]

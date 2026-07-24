@@ -8,7 +8,9 @@ import sys
 
 import pytest
 
-from src.export import build_google_ads_csv, render_asset_markdown, unapproved_assets
+from src.export import (build_google_ads_csv, render_asset_markdown,
+                        unapproved_assets, run_base_url, final_url_warning,
+                        build_kit_md, utm_url)
 from src import export
 
 
@@ -77,11 +79,149 @@ def test_markdown_render_survives_wrong_path_count():
     assert "**Paths**: /assessment" in md
 
 
+NEBIUS_DOMAIN = "academy.nebius.com"
+
+
+def test_out_of_base_run_with_source_url_uses_it_end_to_end():
+    run = rsa_run()
+    run["out_of_base"] = True
+    run["source_url"] = "https://routecerta.example/logistics"
+    header, rows = parse_csv(build_google_ads_csv(run))
+    assert rows[0]["Final URL"].startswith("https://routecerta.example/logistics?")
+    assert NEBIUS_DOMAIN not in rows[0]["Final URL"]
+
+
+def test_out_of_base_brief_only_run_never_exports_nebius_url():
+    # regression: out_of_base=true + source_url=None used to silently fall
+    # back to the Nebius assessment base_url — every Final URL in an
+    # unrelated company's kit pointed at Nebius's landing page
+    run = rsa_run()
+    run["out_of_base"] = True
+    run["source_url"] = None
+    csv_text = build_google_ads_csv(run)
+    header, rows = parse_csv(csv_text)
+    assert rows[0]["Final URL"] == ""
+    assert NEBIUS_DOMAIN not in csv_text
+    assert export.final_url_warning(run) is not None
+
+
+def test_out_of_base_hash_placeholder_cta_url_does_not_count():
+    # real brief-only runs carry '#' placeholder CTAs (truthy!) — not a
+    # usable Final URL base; only absolute http(s) URLs qualify
+    run = rsa_run()
+    run["out_of_base"] = True
+    run["source_url"] = None
+    run["assets"].append(_hero_asset("#"))
+    assert export.run_base_url(run) == ""
+
+
 def test_unapproved_assets_lists_only_non_approved():
     run = rsa_run()
     assert unapproved_assets(run) == []
     run["assets"][0]["status"] = "ready_for_review"
     assert unapproved_assets(run) == ["google_rsa (ready_for_review)"]
+
+
+# ---------- run_base_url / Final URL priority: (a) source_url, (b) asset
+# cta_url fallback for out-of-base runs with no source_url, (c) empty + warning
+# ---------- (see docs/run-format.md and src/export.py run_base_url()) ----------
+
+def _run_with(out_of_base, source_url, assets=None):
+    return {
+        "run_id": "test",
+        "mode": "fixtures",
+        "out_of_base": out_of_base,
+        "source_url": source_url,
+        "brief": {"offer": "AI Readiness Assessment", "audience": "CLOs"},
+        "assets": assets if assets is not None else [],
+    }
+
+
+def _hero_asset(cta_url):
+    return {"id": "lp_hero", "type": "lp_hero", "status": "approved",
+           "issues": [], "versions": [],
+           "content": {"options": [
+               {"lead_type": "pain", "headline": "h", "subhead": "s",
+                "cta_label": "Take it", "cta_url": cta_url},
+               {"lead_type": "outcome", "headline": "h2", "subhead": "s2",
+                "cta_label": "Take it", "cta_url": ""},
+           ]}}
+
+
+def _email_asset(cta_url):
+    return {"id": "nurture_email", "type": "nurture_email", "status": "approved",
+           "issues": [], "versions": [],
+           "content": {"subject": "s", "preheader": "p", "body_markdown": "b",
+                       "cta_label": "Take it", "cta_url": cta_url}}
+
+
+def test_run_base_url_priority_a_source_url_wins_even_out_of_base():
+    run = _run_with(True, "https://globalbot.com.br/",
+                    assets=[_hero_asset("https://other-cta.example.com")])
+    assert run_base_url(run) == "https://globalbot.com.br/"
+
+
+def test_run_base_url_base_run_with_no_source_url_returns_none_for_config_default():
+    run = _run_with(False, None)
+    assert run_base_url(run) is None
+    assert utm_url("google_rsa", "google_rsa-v1", run_base_url(run)).startswith(
+        "https://academy.nebius.com/business/ai-adoption-assessment/en")
+
+
+def test_run_base_url_priority_b_falls_back_to_hero_cta_url():
+    run = _run_with(True, None, assets=[_hero_asset("https://globalbot.com.br/landing")])
+    assert run_base_url(run) == "https://globalbot.com.br/landing"
+
+
+def test_run_base_url_priority_b_falls_back_to_email_cta_url_when_no_hero():
+    run = _run_with(True, None, assets=[_email_asset("https://globalbot.com.br/email-landing")])
+    assert run_base_url(run) == "https://globalbot.com.br/email-landing"
+
+
+def test_run_base_url_priority_c_empty_string_when_nothing_resolvable():
+    run = _run_with(True, None, assets=[_hero_asset(""), _email_asset("")])
+    assert run_base_url(run) == ""
+
+
+def test_run_base_url_priority_b_never_falls_back_to_nebius_base_domain():
+    # A cta_url pointing at the Nebius assessment domain is exactly the
+    # placeholder/leftover value this fallback must reject — an out-of-base
+    # run landing on that domain is the original bug.
+    nebius_url = "https://academy.nebius.com/business/ai-adoption-assessment/en"
+    run = _run_with(True, None, assets=[_hero_asset(nebius_url)])
+    assert run_base_url(run) == ""
+
+
+def test_utm_url_returns_empty_string_for_empty_base_never_the_nebius_default():
+    assert utm_url("google_rsa", "google_rsa-v1", "") == ""
+
+
+def test_final_url_warning_present_only_in_priority_c_case():
+    unresolved = _run_with(True, None, assets=[_hero_asset("")])
+    assert final_url_warning(unresolved) == (
+        "Final URL not set — provide the destination before importing.")
+
+    resolved = _run_with(True, "https://globalbot.com.br/")
+    assert final_url_warning(resolved) is None
+
+    base_run = _run_with(False, None)
+    assert final_url_warning(base_run) is None
+
+
+def test_kit_md_carries_the_warning_when_final_url_unresolved():
+    run = rsa_run()
+    run.update({"mode": "fixtures", "out_of_base": True, "source_url": None,
+               "brief": {"offer": "Offer", "audience": "Audience"}})
+    kit_md = build_kit_md(run)
+    assert "Final URL not set" in kit_md
+
+
+def test_kit_md_has_no_warning_for_base_run():
+    run = rsa_run()
+    run.update({"mode": "fixtures", "out_of_base": False, "source_url": None,
+               "brief": {"offer": "Offer", "audience": "Audience"}})
+    kit_md = build_kit_md(run)
+    assert "Final URL not set" not in kit_md
 
 
 def test_cli_export_blocked_without_force(tmp_path, monkeypatch):

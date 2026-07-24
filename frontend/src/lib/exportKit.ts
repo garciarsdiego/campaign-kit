@@ -27,8 +27,13 @@ const UTM = {
 
 type Channel = keyof typeof UTM.by_channel
 
+// `baseUrl` follows runBaseUrl()'s three-way contract (mirrors utm_url):
+//   null/undefined -> no explicit base resolved; Nebius base_url (base runs only)
+//   ''             -> no destination known; Final URL stays empty, never Nebius
+//   non-empty      -> used verbatim
 function utmUrl(channel: Channel, assetId: string, baseUrl?: string | null): string {
-  const base = baseUrl || UTM.base_url
+  if (baseUrl === '') return ''
+  const base = baseUrl ?? UTM.base_url
   const params = new URLSearchParams({
     utm_campaign: UTM.utm_campaign,
     utm_source: UTM.by_channel[channel].utm_source,
@@ -39,8 +44,49 @@ function utmUrl(channel: Channel, assetId: string, baseUrl?: string | null): str
   return `${base}${separator}${params.toString()}`
 }
 
+// Only absolute http(s) URLs qualify — generated copy uses '#'/'' placeholder
+// CTAs — and never the Nebius base domain: an out-of-base run falling back
+// onto that domain is the exact bug this module guards against.
+function usableFallbackUrl(url: unknown): url is string {
+  if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false
+  try {
+    return new URL(url).hostname !== new URL(UTM.base_url).hostname
+  } catch {
+    return false
+  }
+}
+
+function firstAssetCtaUrl(run: Run): string | null {
+  for (const type of ['lp_hero', 'nurture_email'] as const) {
+    for (const record of run.assets) {
+      if (record.type !== type) continue
+      if (type === 'lp_hero') {
+        for (const option of (record.content as LPHeroContent).options) {
+          if (usableFallbackUrl(option.cta_url)) return option.cta_url
+        }
+      } else {
+        const url = (record.content as NurtureEmailContent).cta_url
+        if (usableFallbackUrl(url)) return url
+      }
+    }
+  }
+  return null
+}
+
+// Mirrors run_base_url(): (a) source_url wins; (b) out-of-base with no
+// source_url falls back to the first usable asset cta_url; (c) neither -> ''
+// (explicitly no destination — callers surface a warning, never the Nebius
+// default). Base runs with no source_url return null -> config base_url.
 function runBaseUrl(run: Run): string | null {
-  if (run.out_of_base && run.source_url) return run.source_url
+  if (run.source_url) return run.source_url
+  if (run.out_of_base) return firstAssetCtaUrl(run) ?? ''
+  return null
+}
+
+export function finalUrlWarning(run: Run): string | null {
+  if (runBaseUrl(run) === '') {
+    return 'Final URL not set — provide the destination before importing.'
+  }
   return null
 }
 
@@ -151,7 +197,10 @@ export function buildKitMd(run: Run): string {
   let kit =
     `# Campaign kit — ${CAMPAIGN_NAME}\n\n` +
     `Run: ${run.run_id} · Mode: ${run.mode}\n\n` +
-    `Offer: ${run.brief.offer}\n\nAudience: ${run.brief.audience}\n\n---\n\n`
+    `Offer: ${run.brief.offer}\n\nAudience: ${run.brief.audience}\n\n`
+  const warning = finalUrlWarning(run)
+  if (warning) kit += `> **Warning:** ${warning}\n\n`
+  kit += '---\n\n'
   for (const record of run.assets) {
     kit += renderAssetMarkdown(record) + '\n---\n\n'
   }

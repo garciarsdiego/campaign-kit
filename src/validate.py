@@ -66,9 +66,28 @@ GENERIC_CTA_LABELS = {"learn more", "submit", "click here", "read more",
                       "start now", "continue"}
 
 # verb_first heuristic for hero CTA labels (warn only if first word not here).
-CTA_VERBS = {"take", "get", "see", "start", "book", "run", "find", "map",
-             "measure", "assess", "discover", "download", "request", "check",
-             "benchmark", "reveal", "begin", "explore", "claim", "build"}
+CTA_VERBS_EN = {"take", "get", "see", "start", "book", "run", "find", "map",
+                "measure", "assess", "discover", "download", "request", "check",
+                "benchmark", "reveal", "begin", "explore", "claim", "build"}
+
+# Common PT-BR CTA imperatives (accented and unaccented spellings both
+# accepted — copy decks are typed inconsistently on accents).
+CTA_VERBS_PT = {"faca", "faça", "conheca", "conheça", "agende", "baixe",
+                "descubra", "solicite", "teste", "veja", "comece",
+                "experimente", "acesse", "garanta", "fale", "peca", "peça",
+                "explore", "avalie", "receba", "entenda"}
+
+CTA_VERBS = CTA_VERBS_EN | CTA_VERBS_PT
+
+# Signals that a CTA is written in Portuguese (or at least not English) even
+# when its first word isn't one of the recognized imperatives above — used to
+# SKIP the verb_first warn rather than mis-flag PT copy the English-only list
+# doesn't recognize. Deliberately simple/deterministic: any accented Latin
+# letter, or any common PT function word appearing anywhere in the CTA.
+PT_ACCENT_RE = re.compile(r"[áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ]")
+PT_FUNCTION_WORDS = {"o", "a", "os", "as", "de", "do", "da", "dos", "das",
+                     "para", "com", "seu", "sua", "seus", "suas", "e", "no",
+                     "na", "nos", "nas", "um", "uma"}
 
 
 def _load_yaml(name: str) -> dict:
@@ -303,12 +322,29 @@ def _check_hero(content, spec, rules):
             issues.append(_err("char_limit", f"cta_label is {len(cta)} chars "
                                f"(max {spec['cta_label']['max_chars']})", f"{loc}.cta_label"))
         if spec["cta_label"]["verb_first"] and cta:
-            first_word = cta.split()[0].lower()
-            if first_word not in CTA_VERBS:
-                issues.append(_warn("verb_first", f"cta_label '{cta}' should start with an action verb",
-                                    f"{loc}.cta_label"))
+            issues += _verb_first_check(cta, f"{loc}.cta_label")
         issues += _mystery_ban(cta, f"{loc}.cta_label")
     return issues
+
+
+def _looks_non_english(text: str) -> bool:
+    """True when `text` carries a clear PT-BR (or at least non-English)
+    signal: an accented Latin letter, or a common PT function word. Used to
+    avoid mis-flagging PT copy as missing an action verb just because its
+    first word isn't in the (necessarily incomplete) verb lists."""
+    if PT_ACCENT_RE.search(text):
+        return True
+    words = {w.strip(".,!?:;“”\"'").lower() for w in text.split()}
+    return bool(words & PT_FUNCTION_WORDS)
+
+
+def _verb_first_check(cta: str, location: str) -> list:
+    first_word = cta.split()[0].strip(".,!?:;“”\"'").lower()
+    if first_word in CTA_VERBS:
+        return []
+    if _looks_non_english(cta):
+        return []  # can't confidently tell it's missing an action verb
+    return [_warn("verb_first", f"cta_label '{cta}' should start with an action verb", location)]
 
 
 def _mystery_ban(cta_label, location):

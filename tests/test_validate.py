@@ -219,3 +219,43 @@ def test_digits_outside_urls_still_require_allowlist():
     errors = errors_of(validate_asset("google_rsa", content))
     assert any(e.rule == "unsourced_number" and "87%" in e.message for e in errors)
     assert not any(e.rule == "unsourced_number" and "paths" in e.location for e in errors)
+
+
+# ---------- verb_first: PT-BR CTAs must not be flagged as missing a verb ----------
+
+def hero_content(cta_label):
+    return {
+        "options": [
+            {"lead_type": "pain",
+             "headline": "AI budget spent, results flat",
+             "subhead": "Find out where teams stand before the next quarter.",
+             "cta_label": cta_label,
+             "cta_url": "https://example.com/launch"},
+            {"lead_type": "outcome",
+             "headline": "A verified baseline of AI capability",
+             "subhead": "Clear priorities for what comes next.",
+             "cta_label": "Take the assessment",
+             "cta_url": "https://example.com/launch"},
+        ]
+    }
+
+
+def verb_first_warns(cta_label):
+    issues = validate_asset("lp_hero", hero_content(cta_label), allowed_claims=[])
+    return [i for i in issues if i.rule == "verb_first" and "options[0]" in i.location]
+
+
+def test_verb_first_pt_imperative_with_cedilla_is_not_flagged():
+    assert verb_first_warns("Faça o Radar GEO") == []
+
+
+def test_verb_first_en_imperative_is_not_flagged():
+    assert verb_first_warns("Get the assessment") == []
+
+
+def test_verb_first_en_non_verb_first_word_still_warns():
+    assert len(verb_first_warns("The best platform")) == 1
+
+
+def test_verb_first_pt_conheca_with_cedilla_is_not_flagged():
+    assert verb_first_warns("Conheça a plataforma") == []

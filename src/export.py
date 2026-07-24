@@ -8,7 +8,7 @@ import io
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import yaml
 
@@ -26,11 +26,19 @@ def _utm_config() -> dict:
 def utm_url(channel: str, asset_id: str, base_url: str | None = None) -> str:
     """Final URL = base URL + the channel's UTM parameters.
 
-    Base runs use the assessment base URL from platform_specs.yml. Out-of-base
-    runs must pass their own input URL (run.json source_url) as base_url —
-    sending their traffic to the Nebius assessment page would be wrong."""
+    `base_url` follows `run_base_url()`'s three-way contract:
+      - None      -> no explicit base was resolved; fall back to the Nebius
+                     assessment base_url in platform_specs.yml (base runs only).
+      - ""        -> explicitly no destination is known (out-of-base run with
+                     no source_url and no cta_url anywhere in its assets) —
+                     Final URL must stay empty, never silently become the
+                     Nebius URL.
+      - non-empty -> use it verbatim as the base.
+    """
+    if base_url == "":
+        return ""
     utm = _utm_config()
-    base = base_url or utm["base_url"]
+    base = base_url if base_url is not None else utm["base_url"]
     params = {
         "utm_campaign": utm["utm_campaign"],
         "utm_source": utm["by_channel"][channel]["utm_source"],
@@ -41,11 +49,66 @@ def utm_url(channel: str, asset_id: str, base_url: str | None = None) -> str:
     return f"{base}{separator}{urlencode(params)}"
 
 
+def _usable_fallback_url(url) -> bool:
+    """Only absolute http(s) URLs qualify — generated copy uses "#" or "" as
+    placeholder CTAs — and never the Nebius base domain: an out-of-base run
+    falling back onto that domain is the exact bug this module guards
+    against."""
+    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        return False
+    return urlsplit(url).hostname != urlsplit(_utm_config()["base_url"]).hostname
+
+
+def _first_asset_cta_url(run: dict) -> str | None:
+    """First usable cta_url found among this run's assets, checked
+    lp_hero (options[].cta_url) then nurture_email (cta_url) — the only two
+    asset types that carry a destination URL. Used as the out-of-base
+    fallback when the run itself has no source_url."""
+    for asset_type in ("lp_hero", "nurture_email"):
+        for record in run.get("assets", []):
+            if record.get("type") != asset_type:
+                continue
+            content = record.get("content") or {}
+            if asset_type == "lp_hero":
+                for option in content.get("options", []):
+                    url = option.get("cta_url")
+                    if _usable_fallback_url(url):
+                        return url
+            else:
+                url = content.get("cta_url")
+                if _usable_fallback_url(url):
+                    return url
+    return None
+
+
 def run_base_url(run: dict) -> str | None:
-    """The final-URL base a given run should use: out-of-base runs point at
-    their own input URL; base runs return None (config base_url applies)."""
-    if run.get("out_of_base") and run.get("source_url"):
-        return run["source_url"]
+    """The final-URL base this run should use. Priority:
+
+    (a) `run["source_url"]`, if present — the authoritative destination,
+        for base and out-of-base runs alike.
+    (b) out-of-base with no source_url: the first non-empty `cta_url` found
+        among this run's assets (`_first_asset_cta_url`).
+    (c) out-of-base with neither (a) nor (b): "" — explicitly no destination.
+        Callers must not substitute the Nebius base_url here; they must
+        surface a clear warning instead (see `build_kit_md` / CLI `main`).
+
+    Base runs (`out_of_base` falsy) with no source_url return None, so
+    `utm_url()` applies the Nebius `utm.base_url` from platform_specs.yml —
+    the ONE case where that default may be used.
+    """
+    source_url = run.get("source_url")
+    if source_url:
+        return source_url
+    if run.get("out_of_base"):
+        return _first_asset_cta_url(run) or ""
+    return None
+
+
+def final_url_warning(run: dict) -> str | None:
+    """Warning message when this run has no resolvable Final URL base
+    (case (c) of `run_base_url`), else None."""
+    if run_base_url(run) == "":
+        return "Final URL not set — provide the destination before importing."
     return None
 
 
@@ -114,7 +177,11 @@ def _md_hero(content: dict) -> str:
 def build_kit_md(run: dict) -> str:
     kit = (f"# Campaign kit — {CAMPAIGN_NAME}\n\n"
            f"Run: {run['run_id']} · Mode: {run['mode']}\n\n"
-           f"Offer: {run['brief']['offer']}\n\nAudience: {run['brief']['audience']}\n\n---\n\n")
+           f"Offer: {run['brief']['offer']}\n\nAudience: {run['brief']['audience']}\n\n")
+    warning = final_url_warning(run)
+    if warning:
+        kit += f"> **Warning:** {warning}\n\n"
+    kit += "---\n\n"
     for record in run["assets"]:
         kit += render_asset_markdown(record) + "\n---\n\n"
     return kit
@@ -230,6 +297,10 @@ def main() -> None:
         print("[export] approve every asset in the review app first, or pass "
               "--force (dev/demo only).", file=sys.stderr)
         raise SystemExit(1)
+
+    warning = final_url_warning(run)
+    if warning:
+        print(f"[export] WARNING — {warning}", file=sys.stderr)
 
     paths = export_run(run_dir)
     for name, path in paths.items():
