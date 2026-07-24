@@ -406,14 +406,14 @@
           <h1>Campaign Kit</h1>
           <span class="kicker">One-Page Summary</span>
         </div>
-        <div class="subtitle">The Track B campaign production agent, running end-to-end on a real <b>Nebius Academy</b> page — generation with brand and platform guardrails, a human approval loop, and platform-ready exports.</div>
+        <div class="subtitle">The Track B campaign production agent, running end-to-end on a real <b>Nebius Academy</b> page — generation with brand and platform guardrails, an LLM quality critic, a human approval loop, and platform-ready exports.</div>
       </div>
       <div class="refs">README<span class="dot"> · </span>ARCHITECTURE<span class="dot"> · </span>PLAYBOOK</div>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="num">~87s</div><div class="lbl">Generation time</div></div>
-      <div class="stat"><div class="num">~$0.09</div><div class="lbl">Inference cost</div></div>
+      <div class="stat"><div class="num">1–3 min</div><div class="lbl">Generation + LLM review</div></div>
+      <div class="stat"><div class="num">$0.10–0.26</div><div class="lbl">Inference cost</div></div>
       <div class="stat"><div class="num">0</div><div class="lbl">Hard errors</div></div>
       <div class="stat"><div class="num">3</div><div class="lbl">Soft warnings</div></div>
     </div>
@@ -424,8 +424,8 @@
         <div class="tag">Impact</div>
         <h2>How I'd measure it</h2>
         <ul>
-          <li><b>Primary metric — campaign cycle time:</b> brief in → approved, launch-ready kit out. Baseline (assumption, stated): manual multi-channel kit production runs in <i>days</i> across copywriter, media buyer and review loops. This prototype's reference run: <b>~87s generation, ~$0.09 inference</b>, one human review pass.</li>
-          <li><b>Quality gates:</b> first-pass approval rate (assets approved without edits) and validator catch rate (violations stopped by code before a human ever reads the copy). Reference run: 0 hard errors, 3 soft warnings surfaced to review.</li>
+          <li><b>Primary metric — campaign cycle time:</b> brief in → approved, launch-ready kit out. Baseline (stated assumption): manual kit production runs in <i>days</i>. This prototype: <b>minutes, not days</b> — 1–3 min of generation incl. an automated LLM quality review, $0.10–0.26 of inference per kit, one human review pass.</li>
+          <li><b>Quality gates:</b> first-pass approval rate, validator catch rate (code stops violations before a human or the critic sees the copy), and critic revise rate. Reference run: 0 hard errors, 3 soft warnings caught pre-review.</li>
           <li><b>Downstream, once live:</b> CTR / CVR of agent-produced variants vs. the human baseline — RSA variants are built with genuinely distinct cores precisely so A/B tests can discriminate.</li>
         </ul>
         <div class="honesty">Honesty note: the metric that ultimately matters is <b>conversion to pipeline and sale</b>; everything above is the leading chain, not the outcome.</div>

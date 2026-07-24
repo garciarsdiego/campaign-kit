@@ -6,12 +6,13 @@ campaign kit — with guardrails a marketer can actually trust in production.
 Built as the Track B take-home for Nebius Academy. Input: a product page URL,
 a one-pager, or a short brief. Output: a coordinated mini-campaign —
 **2–3 LinkedIn ad variants · 2–3 Google Search RSAs · 1 nurture email ·
-a landing-page hero (A/B)** — generated, validated, human-approved, and
-exported in platform-ready formats.
+a landing-page hero (A/B)** — generated, validated, critic-reviewed,
+human-approved, and exported in platform-ready formats.
 
 ## Why trust it
 
-Three design decisions do the work most "AI copy generators" skip:
+Three layers of confidence stand between generation and export — most
+"AI copy generators" skip straight to the third:
 
 1. **Evidence only.** Every claim, number and name in generated copy must
    exist in [config/brand.yml](config/brand.yml) `allowed_claims` — each one
@@ -24,9 +25,23 @@ Three design decisions do the work most "AI copy generators" skip:
    30/90, LinkedIn truncation tiers, single CTA). LLMs don't count — code
    does. Failed assets regenerate automatically with the violations in
    context (max 2 attempts, then they're flagged for human editing).
-3. **A human steers.** Nothing exports without approval. The review UI
-   supports approve · request changes (regenerates only that asset) ·
-   edit inline — every decision logged to an append-only audit trail.
+3. **An LLM critic reviews what code can't check.** Only once an asset is
+   deterministically clean does a second-pass quality critic
+   (`prompts/critic.md`) read it for the things character counts can't
+   catch — tone, persuasiveness, coherence with the strategy. `pass` ships
+   as-is; `revise` gets exactly one regeneration with the critic's notes,
+   then re-validates and re-critiques before ever reaching a human.
+4. **A human steers.** Nothing exports without approval. Every run renders
+   a key-less `review.html` with real ad/email/LP mockups dressed in that
+   run's own brand; the reviewer can approve · request changes (regenerates
+   only that asset) · edit inline, optionally leaving a comment per variant
+   — every decision logged to an append-only audit trail.
+
+A **quality×speed dial** (5 profiles, "Faster ↔ Smarter" on the web slider,
+`--profile 1-5` on the CLI) trades model strength for generation time —
+`config/models.yml` benchmarks run ~68s/kit on the fastest profile to ~195s
+on the highest-quality one, $0.10–0.26 of inference. The dial only ever
+touches the generation stages: the validator and the critic never downgrade.
 
 ## Quickstart
 
@@ -78,6 +93,7 @@ commands, example dialogue and troubleshooting per tool:
 | [config/platform_specs.yml](config/platform_specs.yml) | Hard platform limits + soft truncation tiers + UTM taxonomy | YAML |
 | [config/quality_rules.yml](config/quality_rules.yml) | AI-slop blocklist, vague-claim rules, sensationalism bans, evidence policy | YAML |
 | [config/brand.yml](config/brand.yml) | Voice, allowed claims (with sources), prohibitions, offer, persona | YAML |
+| [config/models.yml](config/models.yml) | Model/effort per stage, the 5 quality×speed profiles, regeneration and critic limits | YAML |
 | [kb/company_kb.json](kb/company_kb.json) | The knowledge base: claims extracted from public pages, each with source URL | Regenerate via `python -m src.ingest` |
 
 ## Out-of-base inputs

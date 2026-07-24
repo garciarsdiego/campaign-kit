@@ -24,29 +24,45 @@ flowchart TD
         LP["lp_hero"]
     end
     GEN --> VAL{"Deterministic validator<br/>src/validate.py — zero LLM"}
-    VAL -- "errors" --> REGEN["Regenerate with violations in context<br/>prompts/regenerate.md, max 2/asset"]
+    VAL -- "errors or warns" --> REGEN["Regenerate with violations in context<br/>prompts/regenerate.md, max 2/asset"]
     REGEN --> VAL
-    VAL -- "0 errors (or attempts exhausted)" --> REVIEW["Human review — web app (src/api.py + frontend/) or chat<br/>approve · request changes · edit"]
+    VAL -- "0 errors and 0 warns" --> CRITIC{"LLM quality critic<br/>prompts/critic.md — config/models.yml stage 'critic'"}
+    VAL -- "attempts exhausted" --> REVIEW["Human review — key-less review.html<br/>or web app (src/api.py + frontend/) or chat<br/>approve · request changes · edit"]
+    CRITIC -- "pass" --> REVIEW
+    CRITIC -- "revise (1 bounded fix)" --> REGEN
     REVIEW -- "all 4 approved" --> EXPORT["Export — src/export.py<br/>kit.md · kit.json · google_ads_editor.csv · linkedin_ads.csv (UTM-tagged)"]
     EXPORT --> SEAM["Webhook seam — src/webhook_stub.py<br/>POST /lead · Track A inbound engine attaches here"]
 ```
 
 Every run lands in `runs/<YYYYMMDD-HHMMSS>/` as `run.json` + `audit.jsonl` +
-`assets/*.md` (format: [docs/run-format.md](run-format.md)). Regeneration is
+`assets/*.md` + a key-less `review.html` (real mockups dressed in that run's
+own brand) (format: [docs/run-format.md](run-format.md)). Regeneration is
 bounded: after `max_regenerations_per_asset: 2` (config/models.yml) the asset
-is flagged `needs_human_edit` instead of looping. Export stays locked until a
-human approves all four assets.
+is flagged `needs_human_edit` instead of looping. Only a deterministically
+clean asset reaches the critic; a `revise` verdict gets exactly one fix
+attempt (`limits.critic_fix_attempts`) before it too escalates to
+`needs_human_edit`, with the critic's notes attached as `level: critic`
+issues. Export stays locked until a human approves all four assets.
+
+Three layers gate every asset before export: the validator (code, always),
+the critic (LLM, only once the validator is clean), and the human (always
+last). A **quality×speed dial** (`config/models.yml`
+`quality_speed_profiles`, 5 profiles selectable 1–5 on the web slider or
+`--profile` CLI flag) swaps models/effort on the `brief`, `strategy`,
+`generate` and `regenerate` stages only — it never downgrades the validator
+or the critic, so trust does not scale down with speed.
 
 ## Where everything lives
 
 | Path | What it is | How to edit |
 |---|---|---|
-| `prompts/` | One .md per LLM stage: brief, strategy, the 4 assets, regenerate | Edit the markdown. Read from disk at call time — next run picks it up, no code change. |
+| `prompts/` | One .md per LLM stage: brief, strategy, the 4 assets, regenerate, critic | Edit the markdown. Read from disk at call time — next run picks it up, no code change. |
 | `config/brand.yml` | Voice, offer, `allowed_claims` (the evidence allowlist), prohibited terms | Edit YAML. Every number in copy must exist here or the validator errors. |
 | `config/platform_specs.yml` | Char limits, counts per asset, UTM taxonomy | Edit YAML. Validator and export read it at call time. |
 | `config/quality_rules.yml` | AI-slop blocklist, vague-claim triggers, sensationalism patterns | Edit YAML. Applied to every string of every asset. |
-| `config/models.yml` | Model/effort/temperature per stage, regeneration and timeout limits | Edit YAML. `src/llm.py` reads it per call. |
+| `config/models.yml` | Model/effort per stage, regeneration/timeout limits, and the 5 `quality_speed_profiles` (the dial) | Edit YAML. `src/llm.py` reads it per call; profiles never touch the critic or kb_build stages. |
 | `kb/` | `company_kb.json` (curated claims), `brand_palette.json`, `fixtures/` (cached Context.dev scrapes) | Never hand-edit. Rebuild with `python -m src.ingest [--live]`. |
+| `src/review_html.py` | Renders each run's key-less `review.html` — real Google/LinkedIn/email/LP mockups dressed in that run's own resolved brand, with per-variant comment export | Edit the module; regenerate a run's page with `python -m src.review_html --run runs/<ts>`. |
 | `src/` | The deterministic core: pipeline, ingest, generate, validate, export, llm, contextdev, schemas, webhook_stub | Normal code edits; `tests/test_validate.py` covers the validator. |
 | `src/api.py` | FastAPI backend: run pipeline in a background thread, review/approve/export JSON API, serves `frontend/dist` at `/` in production | Edit `src/api.py`; run with `run_app.bat` (`uvicorn src.api:app --port 8000`). |
 | `frontend/` | React review UI (Vite + TypeScript): run pipeline, review, approve, export, talks to `src/api.py` over `/api/*` | Edit under `frontend/src`; `npm run build` writes `frontend/dist`, which `src/api.py` serves. |

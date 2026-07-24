@@ -1,21 +1,26 @@
 # Campaign Kit — One-Page Summary
 
 **What this is:** the Track B campaign production agent, running end-to-end on
-a real Nebius Academy page — generation with brand and platform guardrails, a
-human approval loop, and platform-ready exports. Details: [README](../README.md)
-· flow: [ARCHITECTURE](ARCHITECTURE.md) · behavior: [PLAYBOOK](../agent/PLAYBOOK.md).
+a real Nebius Academy page — generation with brand and platform guardrails,
+an LLM quality critic, a human approval loop, and platform-ready exports.
+A quality×speed dial (5 profiles, 1–5) trades generation time for model
+strength without ever touching the validator or critic. Details:
+[README](../README.md) · flow: [ARCHITECTURE](ARCHITECTURE.md) · behavior:
+[PLAYBOOK](../agent/PLAYBOOK.md).
 
 ## How I'd measure impact
 
 - **Primary metric: campaign cycle time** — brief in → approved, launch-ready
   kit out. Baseline (assumption, stated): manual multi-channel kit production
   runs in days across copywriter, media buyer and review loops. This
-  prototype's reference run: **~87 seconds of generation, ~$0.09 of
-  inference**, one human review pass.
-- **Quality gates:** first-pass approval rate (assets approved without edits)
-  and validator catch rate (violations stopped by code before a human ever
-  reads the copy). Reference run: 0 hard errors, 3 soft warnings surfaced to
-  review.
+  prototype: **minutes, not days — 1 to 3 minutes of generation including an
+  automated LLM quality review, $0.10–0.26 of inference per kit**, one human
+  review pass. (Reference run `20260723-221541`: 81s, $0.10.)
+- **Quality gates:** first-pass approval rate (assets approved without edits),
+  validator catch rate (violations stopped by code before a human or the LLM
+  critic ever sees the copy), and critic revise rate (assets the critic sent
+  back for one bounded fix before human review). Reference run: 0 hard
+  errors, 3 soft warnings caught by the validator and auto-fixed pre-review.
 - **Downstream, once live:** CTR / CVR of agent-produced variants vs. the
   human baseline — the RSA variants are built with genuinely distinct cores
   precisely so A/B tests can discriminate.

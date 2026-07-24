@@ -133,8 +133,6 @@
     "url": "https://youtube.com/@nebius_academy"
    }
   ],
-  "email": null,
-  "phone": null,
   "is_nsfw": false,
   "industries": {
    "eic": [
@@ -149,11 +147,11 @@
    ]
   },
   "links": {
-   "blog": null,
    "careers": "https://academy.nebius.com/career",
-   "privacy": "https://docs.academy.nebius.com/privacy-policy/",
    "terms": "https://docs.academy.nebius.com/terms-of-use/",
    "contact": "https://academy.nebius.com/",
+   "privacy": "https://docs.academy.nebius.com/privacy-policy/",
+   "blog": null,
    "pricing": null
   },
   "primary_language": "english"
@@ -161,6 +159,6 @@
  "code": 200,
  "key_metadata": {
   "credits_consumed": 10,
-  "credits_remaining": 16050
+  "credits_remaining": 15868
  }
 }
