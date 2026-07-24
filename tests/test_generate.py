@@ -9,18 +9,29 @@ escalates to 'needs_human_edit' with the remaining issues attached.
 from src import generate
 
 
-# 300 chars, first sentence ends at ~char 138 — passes the LinkedIn
-# fold_sentence_end rule but still trips the soft_char_limit WARN (soft max
-# is 150 chars). Zero errors, exactly one warn — same text proven clean-of-
-# errors in tests/test_validate.py.
-WARN_ONLY_INTRO = (
-    "Teams keep deploying AI tools across every function and then wait for outcomes "
-    "that never arrive because capability was not assessed first. A readiness baseline "
-    "shows where each team stands and what to build next before the budget conversation "
-    "moves into the next planning cycle for the organization.")
-
 CLEAN_INTRO = ("Teams keep deploying AI tools and waiting for outcomes while "
               "capability stays unmeasured for months.")
+
+# LinkedIn's soft_char_limit warn was retired (config/platform_specs.yml:
+# soft_max_chars is now a display/fold marker, not a defect — see
+# tests/test_validate.py). The warn-triggered regeneration/escalation tests
+# below need a platform that still has a soft warn, so they use
+# nurture_email's subject soft_char_limit (max_chars 60, hard_max_chars 78)
+# instead. 69 chars: over the soft max, under the hard max — warn, no error.
+EMAIL_WARN_SUBJECT = "Where your team stands on AI readiness before the next planning cycle"
+EMAIL_CLEAN_SUBJECT = "See where your team stands on AI readiness"
+
+
+def _email(subject: str) -> dict:
+    return {
+        "subject": subject,
+        "preheader": "A readiness check before the next planning cycle.",
+        "body_markdown": "Take a short assessment to see where your team stands today, "
+                         "then use the results to plan the next quarter. "
+                         "[Start the assessment](https://example.com/assessment).",
+        "cta_label": "Take the assessment",
+        "cta_url": "https://example.com/assessment",
+    }
 
 
 def _variant(intro_text: str, tag: str) -> dict:
@@ -81,11 +92,11 @@ def test_clean_asset_is_ready_for_review_with_no_regeneration(monkeypatch):
 
 
 def test_warn_only_asset_regenerates_and_resolves_to_ready_for_review(monkeypatch):
-    fake = _FakeCallStage([_linkedin_set(WARN_ONLY_INTRO),   # generate: 1 warn, 0 errors
-                          _linkedin_set(CLEAN_INTRO)])        # regenerate: clean
+    fake = _FakeCallStage([_email(EMAIL_WARN_SUBJECT),   # generate: 1 warn, 0 errors
+                          _email(EMAIL_CLEAN_SUBJECT)])   # regenerate: clean
     monkeypatch.setattr(generate.llm, "call_stage", fake)
 
-    record, _events = generate.generate_asset("linkedin", brief={}, strategy={})
+    record, _events = generate.generate_asset("nurture_email", brief={}, strategy={})
 
     assert fake.calls == ["generate", "regenerate", "critic"]
     assert record.status == "ready_for_review"
@@ -96,10 +107,10 @@ def test_warn_only_asset_regenerates_and_resolves_to_ready_for_review(monkeypatc
 def test_persistent_warn_escalates_to_needs_human_edit_after_max_attempts(monkeypatch):
     # Every call — generate and both regenerations — returns the same
     # warn-only content, so it never clears.
-    fake = _FakeCallStage([_linkedin_set(WARN_ONLY_INTRO)])
+    fake = _FakeCallStage([_email(EMAIL_WARN_SUBJECT)])
     monkeypatch.setattr(generate.llm, "call_stage", fake)
 
-    record, _events = generate.generate_asset("linkedin", brief={}, strategy={})
+    record, _events = generate.generate_asset("nurture_email", brief={}, strategy={})
 
     # max_regenerations_per_asset is 2 (config/models.yml) -> 1 generate + 2 regenerate
     assert fake.calls == ["generate", "regenerate", "regenerate"]
@@ -111,32 +122,32 @@ def test_persistent_warn_escalates_to_needs_human_edit_after_max_attempts(monkey
 
 
 def test_regenerate_with_feedback_needs_human_edit_when_warn_remains(monkeypatch):
-    fake = _FakeCallStage([_linkedin_set(WARN_ONLY_INTRO)])
+    fake = _FakeCallStage([_email(EMAIL_WARN_SUBJECT)])
     monkeypatch.setattr(generate.llm, "call_stage", fake)
 
     original = {
-        "id": "linkedin", "type": "linkedin", "status": "ready_for_review",
+        "id": "nurture_email", "type": "nurture_email", "status": "ready_for_review",
         "issues": [], "versions": [], "feedback": [],
-        "content": _linkedin_set(CLEAN_INTRO),
+        "content": _email(EMAIL_CLEAN_SUBJECT),
     }
     record, _events = generate.regenerate_with_feedback(
-        original, "make the first variant punchier", brief={}, strategy={})
+        original, "make the subject punchier", brief={}, strategy={})
 
     assert record.status == "needs_human_edit"
     assert len(record.issues) >= 1
 
 
 def test_regenerate_with_feedback_ready_for_review_when_clean(monkeypatch):
-    fake = _FakeCallStage([_linkedin_set(CLEAN_INTRO)])
+    fake = _FakeCallStage([_email(EMAIL_CLEAN_SUBJECT)])
     monkeypatch.setattr(generate.llm, "call_stage", fake)
 
     original = {
-        "id": "linkedin", "type": "linkedin", "status": "needs_human_edit",
+        "id": "nurture_email", "type": "nurture_email", "status": "needs_human_edit",
         "issues": [], "versions": [], "feedback": [],
-        "content": _linkedin_set(WARN_ONLY_INTRO),
+        "content": _email(EMAIL_WARN_SUBJECT),
     }
     record, _events = generate.regenerate_with_feedback(
-        original, "tighten the intro", brief={}, strategy={})
+        original, "tighten the subject", brief={}, strategy={})
 
     assert record.status == "ready_for_review"
     assert record.issues == []

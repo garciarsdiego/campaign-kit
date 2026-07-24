@@ -203,13 +203,42 @@ def test_short_intro_without_period_passes_fold_rule():
     assert not any(i.rule == "fold_sentence_end" for i in issues)
 
 
-def test_soft_char_limit_warn_still_emitted_alongside_fold_pass():
-    # length (soft_char_limit) and fold quality (fold_sentence_end) are
-    # distinct checks: a 300-char intro still warns even when the fold passes.
+def test_soft_char_limit_no_longer_emitted_when_fold_passes():
+    # soft_max_chars is a display/fold marker, not a defect: a 300-char intro
+    # with a complete sentence above the fold now yields zero issues.
     issues = validate_asset("linkedin", linkedin_content(INTRO_SENTENCE_ABOVE_FOLD),
                             allowed_claims=[])
-    assert any(i.level == "warn" and i.rule == "soft_char_limit"
+    assert not any(i.rule == "soft_char_limit" for i in issues)
+    assert not issues
+
+
+def test_151_char_intro_with_sentence_before_fold_is_clean():
+    # The case that used to escalate to needs_human_edit: a 151-char intro
+    # with a complete sentence before char 150 must yield zero issues.
+    intro = ("Teams keep deploying AI tools and waiting for outcomes, but capability "
+             "was never assessed first. This part sits below the mobile fold and "
+             "does not need")
+    assert len(intro) == 151
+    assert "." in intro[:150]
+    issues = validate_asset("linkedin", linkedin_content(intro), allowed_claims=[])
+    assert not issues
+
+
+def test_601_char_intro_is_hard_char_limit_error():
+    intro = "A" * 600 + "."
+    assert len(intro) == 601
+    issues = validate_asset("linkedin", linkedin_content(intro), allowed_claims=[])
+    assert any(i.level == "error" and i.rule == "char_limit"
                and "intro_text" in i.location for i in issues)
+
+
+def test_headline_over_soft_max_no_longer_warns():
+    # headline soft_max_chars (70) is also a display marker now — only the
+    # hard_max_chars (200) error and no separate soft warn.
+    content = linkedin_content("Short intro.")
+    content["variants"][0]["headline"] = "H" * 80
+    issues = validate_asset("linkedin", content, allowed_claims=[])
+    assert not any(i.rule == "soft_char_limit" for i in issues)
 
 
 def test_digits_outside_urls_still_require_allowlist():

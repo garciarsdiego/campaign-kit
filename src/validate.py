@@ -245,10 +245,9 @@ def _check_linkedin(content, spec):
         if len(intro) > spec["intro_text"]["hard_max_chars"]:
             issues.append(_err("char_limit", f"intro_text is {len(intro)} chars "
                                f"(hard max {spec['intro_text']['hard_max_chars']})", f"{loc}.intro_text"))
-        elif len(intro) > spec["intro_text"]["soft_max_chars"]:
-            issues.append(_warn("soft_char_limit", f"intro_text is {len(intro)} chars — mobile "
-                                f"truncates at ~{spec['intro_text']['soft_max_chars']} ('see more')",
-                                f"{loc}.intro_text"))
+        # Note: soft_max_chars is a display/fold marker, not a defect — length beyond
+        # the fold is not flagged here. See fold_sentence_end below for the actual
+        # actionable check (whether the fold cuts mid-sentence).
         # fold quality (distinct from length): a truncated intro must complete
         # at least one sentence above the mobile fold. Intros that fit entirely
         # (len <= fold_within) pass automatically — nothing gets cut.
@@ -261,9 +260,8 @@ def _check_linkedin(content, spec):
         if len(headline) > spec["headline"]["hard_max_chars"]:
             issues.append(_err("char_limit", f"headline is {len(headline)} chars "
                                f"(hard max {spec['headline']['hard_max_chars']})", f"{loc}.headline"))
-        elif len(headline) > spec["headline"]["soft_max_chars"]:
-            issues.append(_warn("soft_char_limit", f"headline is {len(headline)} chars — devices "
-                                f"truncate at ~{spec['headline']['soft_max_chars']}", f"{loc}.headline"))
+        # Note: soft_max_chars is a display/fold marker, not a defect — length beyond
+        # the fold/truncation is not flagged here.
     return issues
 
 

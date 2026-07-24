@@ -30,7 +30,10 @@ google_rsa:
 linkedin_single_image:
   intro_text:
     hard_max_chars: 600      # error — LinkedIn rejects above this
-    soft_max_chars: 150      # warn — "see more" truncation on mobile
+    # display/fold marker only (mockup fold + count chips) — NOT a validator
+    # warn: total length beyond the fold is a design choice; what must hold
+    # is fold_sentence_end below (a complete thought above the fold).
+    soft_max_chars: 150
     # error if no sentence ends within the first N chars: the mobile fold
     # must show a complete thought, never a word cut mid-way.
     fold_sentence_end_within: 150

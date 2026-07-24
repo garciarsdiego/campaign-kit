@@ -16,13 +16,24 @@ from src import generate
 CLEAN_INTRO = ("Teams keep deploying AI tools and waiting for outcomes while "
               "capability stays unmeasured for months.")
 
-# 300 chars, trips the soft_char_limit WARN but no error — same text used in
-# tests/test_generate.py to prove the deterministic loop escalates on warns.
-WARN_ONLY_INTRO = (
-    "Teams keep deploying AI tools across every function and then wait for outcomes "
-    "that never arrive because capability was not assessed first. A readiness baseline "
-    "shows where each team stands and what to build next before the budget conversation "
-    "moves into the next planning cycle for the organization.")
+# LinkedIn's soft_char_limit warn was retired (config/platform_specs.yml:
+# soft_max_chars is now a display/fold marker, not a defect — see
+# tests/test_validate.py), so the "deterministic warn blocks the critic" test
+# below uses nurture_email's subject soft_char_limit instead (max_chars 60,
+# hard_max_chars 78). 69 chars: over the soft max, under the hard max.
+EMAIL_WARN_SUBJECT = "Where your team stands on AI readiness before the next planning cycle"
+
+
+def _email(subject: str) -> dict:
+    return {
+        "subject": subject,
+        "preheader": "A readiness check before the next planning cycle.",
+        "body_markdown": "Take a short assessment to see where your team stands today, "
+                         "then use the results to plan the next quarter. "
+                         "[Start the assessment](https://example.com/assessment).",
+        "cta_label": "Take the assessment",
+        "cta_url": "https://example.com/assessment",
+    }
 
 
 def _variant(intro_text: str, tag: str) -> dict:
@@ -153,13 +164,13 @@ def test_critic_never_runs_when_deterministic_issues_remain(monkeypatch):
     # warn-only content, so the deterministic loop never clears it and
     # escalates to needs_human_edit on its own, before the critic ever fires.
     fake = _StageScript({
-        "generate": [_linkedin_set(WARN_ONLY_INTRO)],
-        "regenerate": [_linkedin_set(WARN_ONLY_INTRO)],
+        "generate": [_email(EMAIL_WARN_SUBJECT)],
+        "regenerate": [_email(EMAIL_WARN_SUBJECT)],
     })
     monkeypatch.setattr(generate.llm, "call_stage", fake)
     events, audit = _audit_recorder()
 
-    record, _usage_events = generate.generate_asset("linkedin", brief={}, strategy={}, audit=audit)
+    record, _usage_events = generate.generate_asset("nurture_email", brief={}, strategy={}, audit=audit)
 
     assert "critic" not in fake.calls
     assert record.status == "needs_human_edit"
